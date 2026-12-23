@@ -1,0 +1,449 @@
+0 HEAD
+1 SOUR Antigravity-Genealogia
+2 NAME Pesquisa Genealógica Local
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Pesquisador /Bacha de Resende/
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Luiz Roberto /Paula de Resende/
+1 SEX M
+1 RESI
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 FAMS @F1@
+1 FAMC @F2@
+0 @I3@ INDI
+1 NAME Brigitte /Boutros Bacha/
+1 SEX F
+1 BIRT
+2 DATE ABT 1964
+2 PLAC Douma, Batroun, North, Lebanon
+1 IMMI
+2 DATE 1980
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 FAMS @F1@
+1 FAMC @F3@
+0 @I4@ INDI
+1 NAME Carlos Henrique /Paula de Resende/
+1 SEX M
+1 RESI
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 FAMC @F2@
+0 @I5@ INDI
+1 NAME Assaf /Boutros Bacha/
+1 SEX M
+1 OCCU Médico Cardiologista (UFMG)
+1 RESI
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 FAMC @F3@
+0 @I6@ INDI
+1 NAME Georges /Boutros Bacha/
+1 SEX M
+1 RESI
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 FAMC @F3@
+0 @I7@ INDI
+1 NAME Antônio /Resende Prado/
+1 SEX M
+1 BIRT
+2 DATE 6 JUN 1927
+2 PLAC Jacuí, Minas Gerais, Brasil
+1 DEAT
+2 DATE 5 MAY 2015
+2 PLAC Vila Velha, Espírito Santo, Brasil
+1 OCCU Companhia Vale do Rio Doce (CVRD)
+1 NOTE Confirmado pela família — FamilySearch GFBG-GPY (06/06/1927 Jacuí, MG – 05/05/2015 Vila Velha, ES).
+1 FAMS @F2@
+1 FAMC @F6@
+0 @I8@ INDI
+1 NAME Sarah /Salles de Paula Resende/
+1 SEX F
+1 BIRT
+2 DATE 7 APR 1929
+2 PLAC Pouso Alegre, Minas Gerais, Brasil
+1 DEAT
+2 DATE 25 JUL 2023
+2 PLAC Vitória, Espírito Santo, Brasil
+1 NOTE Confirmada no FamilySearch GP4X-15Q; Certidão de nascimento nº 188 (13/04/1929, ARK 6ZH7-LKKB).
+1 FAMS @F2@
+1 FAMC @F7@
+0 @I9@ INDI
+1 NAME Boutros /Assef Bacha/
+1 SEX M
+1 BIRT
+2 PLAC Douma, Batroun, North, Lebanon
+1 IMMI
+2 DATE 1980
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 NOTE Também chamado Pedro Bacha no Brasil.
+1 FAMS @F3@
+1 FAMC @F4@
+0 @I10@ INDI
+1 NAME Hasna Mehsen /Ayrouth/
+1 SEX F
+1 BIRT
+2 DATE 1 MAR
+2 PLAC Zgharta, North, Lebanon
+1 NOTE Filha de Mehsen Romanos Ayrouth (GMLD-DWN) e Alice Ndaira (GMLD-XVG). Registro Civil Libanês: Douma Sijill 134 (حسنا عيروت · الأب: محسن عيروت · الأم: اليس نضيره). Irmãos: Violette (Jaj 44), Malake (Ghalboun 9), Antoine, Joseph e Romanos (Zgharta Charki 254).
+1 FAMS @F3@
+1 FAMC @F5@
+0 @I11@ INDI
+1 NAME Joseph /Assaf El Bacha/
+1 SEX M
+1 NOTE Irmão de Boutros Bacha; Grupo JAB (1978); casado com Hilda Chami El Bacha.
+1 FAMC @F4@
+0 @I12@ INDI
+1 NAME Antônio /Assef El Bacha/
+1 SEX M
+1 BIRT
+2 DATE 1925
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT
+2 DATE 1992
+2 PLAC Belo Horizonte, Minas Gerais, Brasil
+1 NOTE FamilySearch GYQY-SKL. Fundador e 1º Presidente da FULIBAN (02/05/1970).
+1 FAMC @F4@
+0 @I13@ INDI
+1 NAME Simão /Assaf Bacha/
+1 SEX M
+1 DEAT Y
+1 NOTE Empresário em BH (Edifício Simão Assaf Bacha). Pai de Jacqueline, Barjute, Tânia e Simão Jr.
+1 FAMC @F4@
+0 @I14@ INDI
+1 NAME Assef Georges /Bacha/
+1 SEX M
+1 BIRT
+2 PLAC Douma, Batroun, North, Lebanon
+1 NOTE FamilySearch P6NY-FFL. Confirmado na Árvore da Família Bacha (Pe. Constantino Bacha, 1938): عساف filho de جرجس (Georges Yazbek Bacha), com "Antônio" anotado a lápis ao lado. Irmão: Hanna.
+1 FAMS @F4@
+1 FAMC @F12@
+0 @I15@ INDI
+1 NAME Barjout /Lage/
+1 SEX F
+1 BIRT
+2 DATE 1899
+2 PLAC Douma, Batroun, North, Lebanon
+1 BURI
+2 DATE 2 NOV 1972
+2 PLAC Cemitério da Saudade, Belo Horizonte, Minas Gerais, Brasil
+1 NOTE FamilySearch GCZB-1DT; Ficha Cemitério ARK X3N6-WWCN (Barjout Assaf Bacha; transferida 24/04/1982 p/ Parque da Colina). Lage = El Hage.
+1 FAMS @F4@
+1 FAMC @F8@
+0 @I16@ INDI
+1 NAME Mehsen Romanos /Ayrouth/
+1 SEX M
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT
+2 DATE BEF JAN 2019
+1 NOTE FamilySearch GMLD-DWN (Mehsen Aurouth; rel. ML37-HQG com Alice Ndayra). Árabe: محسن رومانوس عيروت (Sijill Zgharta Hay el-Saydeh Charki 254). Filho de Romanos Ayrouth × Malake Yammine. Irmãos: Tannous, Assaad, Youssef, Boutros e Souad.
+1 FAMS @F5@
+1 FAMC @F17@
+0 @I17@ INDI
+1 NAME Alice Youssef /Ndaira/
+1 SEX F
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT
+2 DATE BEF JAN 2018
+1 NOTE FamilySearch GMLD-XVG (Alice Ndayra). Filha de Youssef Ndaira × Jamile El-Toulani (comprovada nos obituários paroquiais dos irmãos Raymond Ndayra Dez/2022 e Walloun Ndayra Jan/2018). Irmãos: Raymond, Walloun, Hasna, Chahideh e Wardeh.
+1 FAMS @F5@
+1 FAMC @F18@
+0 @I18@ INDI
+1 NAME Assad Yasbeck /El Hage/
+1 SEX M
+1 BIRT
+2 DATE 24 OCT 1841
+2 PLAC Douma, Batroun, North, Lebanon
+1 NOTE FamilySearch GZQS-S87 (Assad Lage).
+1 FAMS @F8@
+1 FAMC @F9@
+0 @I19@ INDI
+1 NAME Hane Elias /Bacha/
+1 SEX F
+1 BIRT
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT
+2 DATE 24 DEC 1906
+2 PLAC Douma, Batroun, North, Lebanon
+1 NOTE FamilySearch GCZ1-48C (Anna Bacha Lage).
+1 FAMS @F8@
+0 @I20@ INDI
+1 NAME Yasbek /Al Hage/
+1 SEX M
+1 DEAT
+2 DATE 1886
+2 PLAC Douma, Batroun, North, Lebanon
+1 NOTE FamilySearch GZQT-R8L. Filho de Georges Hanna Al Hage (GZQT-GGQ).
+1 FAMS @F9@
+0 @I21@ INDI
+1 NAME Esmeralda /El Hage/
+1 SEX F
+1 NOTE FamilySearch P6F5-257.
+1 FAMS @F9@
+0 @I22@ INDI
+1 NAME Benedicto /de Paula/
+1 SEX M
+1 BIRT
+2 DATE 1894
+1 DEAT
+2 DATE 1984
+1 NOTE FamilySearch LCD4-SMT.
+1 FAMS @F7@
+1 FAMC @F10@
+0 @I23@ INDI
+1 NAME Antonieta /Bueno Salles/
+1 SEX F
+1 BIRT
+2 DATE 7 AUG 1899
+2 PLAC Jacutinga, Minas Gerais, Brasil
+1 DEAT
+2 DATE 1961
+1 NOTE FamilySearch MK17-3YJ. Descendente do Anhanguera (Bartolomeu Bueno da Silva), da 2ª Ilhoa (Júlia Maria da Caridade) e de Pedro Martins Afonso Alcoforado (1470).
+1 FAMS @F7@
+1 FAMC @F11@
+0 @I24@ INDI
+1 NAME Narcizo José /de Paula/
+1 SEX M
+1 BIRT
+2 DATE 1839
+2 PLAC Cambuí, Minas Gerais, Brasil
+1 DEAT
+2 DATE 26 APR 1914
+2 PLAC Fartura, São Paulo, Brasil
+1 NOTE FamilySearch G3GL-Q89.
+1 FAMS @F10@
+0 @I25@ INDI
+1 NAME Brandina Maria /das Dores/
+1 SEX F
+1 CHR
+2 DATE 23 SEP 1867
+2 PLAC Santo Amaro, São Paulo, Brasil
+1 NOTE FamilySearch G3B3-D4J. Filha de Ciro do Prado (G3B3-F9K) e Maria Joaquina.
+1 FAMS @F10@
+0 @I26@ INDI
+1 NAME Antonio Candido /Ferreira Salles/
+1 SEX M
+1 BIRT
+2 DATE 1867
+2 PLAC Jacutinga, Minas Gerais, Brasil
+1 DEAT
+2 DATE 10 FEB 1919
+1 NOTE FamilySearch KHYD-XJ7.
+1 FAMS @F11@
+0 @I27@ INDI
+1 NAME Ritta /Bueno da Costa/
+1 SEX F
+1 BIRT
+2 DATE 1872
+2 PLAC Ouro Fino, Minas Gerais, Brasil
+1 NOTE FamilySearch 9J6X-T7D.
+1 FAMS @F11@
+0 @I28@ INDI
+1 NAME Régis /Salles de Paula/
+1 SEX M
+1 BIRT
+2 DATE 1926
+2 PLAC Pouso Alegre, Minas Gerais, Brasil
+1 DEAT
+2 DATE 31 AUG 1972
+2 PLAC Rio de Janeiro, Brasil
+1 NOTE FamilySearch GF78-3BW. Irmão de Sarah; Rua Régis Sales de Paula em Pouso Alegre (Lei 1.411/1975).
+1 FAMC @F7@
+0 @I29@ INDI
+1 NAME Rubens /Salles de Paula/
+1 SEX M
+1 NOTE FamilySearch GGZR-7P2. Irmão de Sarah.
+1 FAMC @F7@
+0 @I30@ INDI
+1 NAME Jarbas /Vieira de Rezende/
+1 SEX M
+1 DEAT
+2 DATE 1971
+1 NOTE FamilySearch LT3R-N85. Descendente de João de Resende Costa (LRDH-C87, 1696 Açores) e Helena Maria de Jesus (LHD4-B79, 3ª Ilhoa, 1710 Açores).
+1 FAMS @F6@
+0 @I31@ INDI
+1 NAME Maria Inêz /Prado/
+1 SEX F
+1 DEAT
+2 DATE 1986
+1 NOTE FamilySearch GFBL-RPY.
+1 FAMS @F6@
+0 @I32@ INDI
+1 NAME Violette /Ayrouth/
+1 SEX F
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 NOTE Irmã de Hasna Ayrouth; mãe de Rita Andraous (criadora dos perfis GMLD-DWN e GMLD-XVG no FamilySearch).
+1 FAMC @F5@
+0 @I33@ INDI
+1 NAME Georges Yazbek /Bacha/
+1 SEX M
+1 BIRT
+2 DATE ABT 1865
+2 PLAC Douma, Batroun, North, Lebanon
+1 NOTE جرجس na Árvore da Família Bacha (Pe. Constantino Bacha, 1938). Filho de Yazbek Jirjis Bacha; primo em 1º grau do Pe. Constantino Bacha (1870–1948).
+1 FAMS @F12@
+1 FAMC @F13@
+0 @I34@ INDI
+1 NAME Yazbek Jirjis /Bacha/
+1 SEX M
+1 BIRT
+2 DATE ABT 1835
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT Y
+1 NOTE يزبك + na Árvore da Família Bacha (1938). Filho de Jirjis Moussa Bacha; irmão de Khalil (pai do Pe. Constantino Bacha).
+1 FAMS @F13@
+1 FAMC @F14@
+0 @I35@ INDI
+1 NAME Jirjis Moussa /Bacha/
+1 SEX M
+1 BIRT
+2 DATE ABT 1800
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT Y
+1 NOTE جرجس + na Árvore da Família Bacha (1938). Irmão do Pe. Mikhael (الخوري مخايل, falecido muito ancião em 1876).
+1 FAMS @F14@
+1 FAMC @F15@
+0 @I36@ INDI
+1 NAME Moussa Elias /Bacha/
+1 SEX M
+1 BIRT
+2 DATE ABT 1765
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT Y
+1 NOTE موسى (فرع أول / Ramo 1) na Árvore da Família Bacha (1938).
+1 FAMS @F15@
+1 FAMC @F16@
+0 @I37@ INDI
+1 NAME Al-Hajj Elias /Al-Bacha/
+1 SEX M
+1 BIRT
+2 DATE ABT 1725
+2 PLAC Baalbek, Lebanon
+1 RESI
+2 PLAC Douma, Batroun, North, Lebanon
+1 DEAT Y
+1 NOTE الحاج الياس الباشا — patriarca da Árvore da Família Bacha (Pe. Constantino Bacha, 1938). Originário de Baalbek (antigo clã Beit Adib), estabeleceu-se em Douma com seus 6 filhos/ramos.
+1 FAMS @F16@
+0 @I38@ INDI
+1 NAME Romanos /Ayrouth/
+1 SEX M
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT Y
+1 NOTE رومانوس عيروت — Zgharta, Hay el-Saydeh Charki (Sijill 254). Pai de Mehsen, Tannous, Assaad, Youssef, Boutros e Souad Ayrouth.
+1 FAMS @F17@
+0 @I39@ INDI
+1 NAME Malake /Yammine/
+1 SEX F
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT Y
+1 NOTE ملكه يمين — Sobrenome de solteira confirmado no Registro Civil Libanês (Zgharta Hay el-Saydeh Charki, Sijill 254). Mãe de Mehsen, Tannous, Assaad, Youssef, Boutros e Souad Ayrouth.
+1 FAMS @F17@
+0 @I40@ INDI
+1 NAME Youssef /Ndaira/
+1 SEX M
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT Y
+1 NOTE يوسف نضيره — Zgharta, Hay el-Saydeh Charki. Pai de Alice, Raymond (†29/12/2022), Walloun (†Jan/2018), Hasna, Chahideh e Wardeh Ndaira.
+1 FAMS @F18@
+0 @I41@ INDI
+1 NAME Jamile /El-Toulani/
+1 SEX F
+1 BIRT
+2 PLAC Zgharta, North, Lebanon
+1 DEAT Y
+1 NOTE جميله التولاني — Sobrenome de solteira confirmado no Registro Civil Libanês (Zgharta Hay el-Saydeh Charki). Mãe de Alice, Raymond, Walloun, Hasna, Chahideh e Wardeh Ndaira.
+1 FAMS @F18@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I7@
+1 WIFE @I8@
+1 CHIL @I2@
+1 CHIL @I4@
+0 @F3@ FAM
+1 HUSB @I9@
+1 WIFE @I10@
+1 CHIL @I3@
+1 CHIL @I5@
+1 CHIL @I6@
+0 @F4@ FAM
+1 HUSB @I14@
+1 WIFE @I15@
+1 MARR
+2 DATE 1914
+2 PLAC Douma, Batroun, North, Lebanon
+1 CHIL @I9@
+1 CHIL @I11@
+1 CHIL @I12@
+1 CHIL @I13@
+0 @F5@ FAM
+1 HUSB @I16@
+1 WIFE @I17@
+1 CHIL @I10@
+1 CHIL @I32@
+0 @F6@ FAM
+1 HUSB @I30@
+1 WIFE @I31@
+1 CHIL @I7@
+0 @F7@ FAM
+1 HUSB @I22@
+1 WIFE @I23@
+1 MARR
+2 DATE 16 AUG 1923
+2 PLAC Pouso Alegre, Minas Gerais, Brasil
+1 CHIL @I8@
+1 CHIL @I28@
+1 CHIL @I29@
+0 @F8@ FAM
+1 HUSB @I18@
+1 WIFE @I19@
+1 CHIL @I15@
+0 @F9@ FAM
+1 HUSB @I20@
+1 WIFE @I21@
+1 CHIL @I18@
+0 @F10@ FAM
+1 HUSB @I24@
+1 WIFE @I25@
+1 MARR
+2 DATE 10 JAN 1891
+2 PLAC Fartura, São Paulo, Brasil
+1 CHIL @I22@
+0 @F11@ FAM
+1 HUSB @I26@
+1 WIFE @I27@
+1 CHIL @I23@
+0 @F12@ FAM
+1 HUSB @I33@
+1 CHIL @I14@
+0 @F13@ FAM
+1 HUSB @I34@
+1 CHIL @I33@
+0 @F14@ FAM
+1 HUSB @I35@
+1 CHIL @I34@
+0 @F15@ FAM
+1 HUSB @I36@
+1 CHIL @I35@
+0 @F16@ FAM
+1 HUSB @I37@
+1 CHIL @I36@
+0 @F17@ FAM
+1 HUSB @I38@
+1 WIFE @I39@
+1 CHIL @I16@
+0 @F18@ FAM
+1 HUSB @I40@
+1 WIFE @I41@
+1 CHIL @I17@
+0 TRLR
