@@ -1,6 +1,7 @@
 # Árvore Genealógica — Resende · Prado · Paula · Salles · Bacha · El Hage · Ayrouth · Yammine · Ndaira · El-Toulani
 
-> **Abrir árvore interativa no navegador:** [arvore.html](arvore.html) · **Arquivo GEDCOM 5.5.1:** [arvore.ged](arvore.ged)
+> **Site online (GitHub Pages):** [Versão Desktop](https://bernardo-b.github.io/genealogy/) · [Versão Mobile 📱](https://bernardo-b.github.io/genealogy/mobile.html)  
+> **Arquivos locais:** [index.html](index.html) · [mobile.html](mobile.html) · [arvore.ged](arvore.ged)
 
 **Alcance atual da pesquisa (22/12/2026):**
 - 🇧🇷🇵🇹🇪🇸 **Lado Paterno:** até **15+ gerações (~1465)** — Pouso Alegre/Jacuí (MG) → Bandeirantes de São Paulo (**Anhanguera I e II**, **João do Prado**, **Bartholomeu Bueno, o Sevilhano**) + **As Três Ilhoas** (Açores, 1538–1710) + Espanha/Portugal (1465).
@@ -67,7 +68,9 @@
 ---
 
 ## Arquivos do Repositório
-- [arvore.html](arvore.html) — **Árvore visual interativa (100% offline)** com todas as 166 pessoas (16 gerações até 1465 + 8 gerações maternas + todos os 4 trisavós de Zgharta) + fotos, obituários e todas as fontes.
+- [index.html](index.html) *(e [arvore.html](arvore.html))* — **Árvore visual interativa Desktop** (166 pessoas, 16 gerações até 1465, Diagrama, Gráfico de Leque, Linha do Tempo, Fotos e 1.644 fontes).
+- [mobile.html](mobile.html) — **Versão dedicada para celular (Mobile-First)** com navegação por toque, pinch-to-zoom no leque, obituários em tela cheia e busca instantânea.
+- [dados-arvore.js](dados-arvore.js) — Base de dados compartilhada (`PEOPLE`, `SOURCES_DATA`, `MEDIA_ITEMS`).
 - [arvore.ged](arvore.ged) — **Arquivo GEDCOM 5.5.1** completo com IDs do FamilySearch.
 - [arvore/lado-materno-bacha-ayrout.md](arvore/lado-materno-bacha-ayrout.md) — Ramo materno completo (**Bacha**, **El Hage / Lage**, **Ayrouth** e **Ndaira** — Baalbek/Douma e Zgharta → BH, até o início do séc. XVIII).
 - [arvore/lado-paterno-resende-prado.md](arvore/lado-paterno-resende-prado.md) — Ramo paterno completo (**Resende**, **Prado**, **Paula**, **Salles**, até **1465**).

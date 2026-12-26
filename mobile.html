@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Árvore Genealógica · Mobile</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Header */
+    .topbar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 8px;
+      z-index: 20;
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-text h1 {
+      margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-text p {
+      margin: 1px 0 0; font-size: 11px; color: var(--muted);
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      height: 34px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none; cursor: pointer;
+    }
+
+    /* Branch filter pills */
+    .filter-row {
+      display: flex; gap: 6px; margin-top: 8px;
+    }
+    .pill {
+      flex: 1; height: 32px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .pill.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
+    /* Main Scroll Area */
+    .main {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    .view { display: none; min-height: 100%; padding: 12px 14px 24px; }
+    .view.active { display: block; }
+    .view.fan-view { padding: 0; height: 100%; overflow: hidden; position: relative; }
+
+    /* Breadcrumbs */
+    .crumbs {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; padding: 0 0 10px; scrollbar-width: none;
+    }
+    .crumbs::-webkit-scrollbar { display: none; }
+    .crumb {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .crumb.current {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    .crumb-sep { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+
+    /* Hero Person Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .hero-name { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .hero-meta {
+      margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px;
+      font-size: 13px; color: var(--muted);
+    }
+    .fs-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .fs-btn {
+      flex: 1; min-width: 140px; min-height: 40px; padding: 8px 12px;
+      border-radius: 12px; border: 1px solid var(--accent);
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer;
+    }
+    .fs-btn.secondary {
+      border-color: var(--border); background: var(--surface-2); color: var(--text);
+    }
+
+    /* Section blocks */
+    .sec-title {
+      margin: 16px 2px 8px;
+      font-size: 12px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .parents-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .rel-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 14px;
+      padding: 12px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px; width: 100%;
+      min-height: 78px; transition: transform 0.1s;
+    }
+    .rel-card:active { transform: scale(0.98); }
+    .rel-card.empty {
+      opacity: 0.5; border-style: dashed; border-left-width: 1px; cursor: default;
+      justify-content: center; align-items: center; text-align: center;
+    }
+    .rel-role { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .rel-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .rel-sub { font-size: 11px; color: var(--muted); margin-top: auto; }
+
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .info-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px;
+    }
+    .info-box ul {
+      margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
+      font-size: 13.5px; line-height: 1.45;
+    }
+    .src-item {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .src-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .src-item:first-child { padding-top: 0; }
+    .src-link {
+      color: var(--accent); text-decoration: none; font-size: 13px;
+      font-weight: 600; line-height: 1.35; word-break: break-word;
+    }
+    .src-plain { font-size: 13px; line-height: 1.35; color: var(--text); }
+    .src-meta { font-size: 11px; color: var(--muted); }
+    .more-btn {
+      width: 100%; margin-top: 10px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Fan View (touch pan + pinch zoom) */
+    .fan-canvas-wrap {
+      width: 100%; height: 100%; position: relative;
+      touch-action: none; overflow: hidden; background: var(--bg);
+    }
+    #fan-svg { width: 100%; height: 100%; display: block; }
+    .fan-toolbar {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; gap: 6px; z-index: 5; pointer-events: none;
+    }
+    .fan-toolbar select {
+      pointer-events: auto; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12px; font-weight: 700; padding: 0 8px;
+      box-shadow: var(--shadow); flex: 1; min-width: 0;
+    }
+    .fan-zoom-btns {
+      position: absolute; right: 12px; bottom: 16px;
+      display: flex; flex-direction: column; gap: 8px; z-index: 5;
+    }
+    .fab-sm {
+      width: 44px; height: 44px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 18px; font-weight: 800;
+      box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center;
+    }
+    .fan-hint {
+      position: absolute; left: 12px; bottom: 16px;
+      background: rgba(17, 24, 39, 0.86); color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 11px; max-width: 65%; pointer-events: none;
+    }
+
+    /* Bottom Sheet (for Fan tap preview) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      z-index: 50; display: none; align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 75vh; overflow-y: auto;
+      background: var(--surface); border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 12px 16px calc(18px + var(--safe-bottom));
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+    }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 99px;
+      background: var(--border); margin: 0 auto 12px;
+    }
+
+    /* Timeline & Search cards */
+    .century-hdr {
+      position: sticky; top: 0; z-index: 3;
+      background: var(--bg); padding: 8px 2px 6px;
+      font-size: 13px; font-weight: 800; color: var(--accent);
+      border-bottom: 1px solid var(--border); margin-bottom: 8px;
+      display: flex; justify-content: space-between;
+    }
+    .person-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 12px;
+      padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .person-row:active { opacity: 0.85; }
+    .pr-main { min-width: 0; flex: 1; }
+    .pr-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .pr-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .pr-right {
+      flex-shrink: 0; text-align: right; display: flex; flex-direction: column;
+      align-items: flex-end; gap: 4px;
+    }
+    .gen-chip {
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-2); color: var(--text);
+    }
+
+    /* Search Bar */
+    .search-box {
+      width: 100%; height: 44px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 15px; padding: 0 14px; margin-bottom: 10px;
+    }
+    .quick-tags {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;
+    }
+    .quick-tags::-webkit-scrollbar { display: none; }
+    .qtag {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Media Gallery */
+    .media-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .media-card img {
+      width: 100%; max-height: 300px; object-fit: cover; display: block;
+      background: #000; cursor: zoom-in;
+    }
+    .media-body { padding: 13px 14px; }
+    .media-body h3 { margin: 6px 0 6px; font-size: 15px; line-height: 1.3; }
+    .media-body p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94);
+      z-index: 80; display: none; flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lb-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; color: #fff; font-size: 13px; font-weight: 700;
+    }
+    .lb-close {
+      background: rgba(255,255,255,0.16); color: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 10px; font-size: 18px; cursor: pointer;
+    }
+    .lb-body {
+      flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+      padding: 10px;
+    }
+    .lb-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 4px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">🌳</div>
+        <div class="brand-text">
+          <h1>Árvore Genealógica</h1>
+          <p id="subtitle-stats">166 pessoas · 16 gerações (1465–2026)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="icon-btn" href="index.html" title="Abrir versão Desktop">🖥️ Desktop</a>
+        <button class="icon-btn" onclick="toggleTheme()" aria-label="Tema">☀/☾</button>
+      </div>
+    </div>
+    <div class="filter-row" id="branch-filter">
+      <button class="pill active" data-b="all" onclick="setBranch('all')">Completa</button>
+      <button class="pill" data-b="paternal" onclick="setBranch('paternal')">🇧🇷 Paterno</button>
+      <button class="pill" data-b="maternal" onclick="setBranch('maternal')">🇱🇧 Materno</button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main class="main" id="main-scroll">
+    <!-- 1. TREE EXPLORER -->
+    <section id="view-tree" class="view active"></section>
+
+    <!-- 2. FAN CHART -->
+    <section id="view-fan" class="view fan-view">
+      <div class="fan-canvas-wrap" id="fan-wrap">
+        <div class="fan-toolbar">
+          <select id="fan-mode" onchange="renderFan(true)">
+            <option value="sunburst" selected>Leque Completo (16 ger.)</option>
+            <option value="classic">Leque Clássico (7 anéis)</option>
+          </select>
+          <select id="color-mode" onchange="renderFan(false)">
+            <option value="branch" selected>Cor: Ramo</option>
+            <option value="country">Cor: País</option>
+            <option value="status">Cor: Status</option>
+          </select>
+        </div>
+        <svg id="fan-svg"></svg>
+        <div class="fan-hint">Toque em um arco · Arraste ou faça pinça para zoom</div>
+        <div class="fan-zoom-btns">
+          <button class="fab-sm" onclick="fanZoomBy(1.25)" aria-label="Aproximar">+</button>
+          <button class="fab-sm" onclick="fanZoomBy(0.8)" aria-label="Afastar">−</button>
+          <button class="fab-sm" onclick="fanFit()" aria-label="Ajustar" style="font-size:15px">⟲</button>
+          <button class="fab-sm" onclick="fanResetRoot()" aria-label="Voltar à raiz" style="font-size:13px">Você</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TIMELINE -->
+    <section id="view-timeline" class="view"></section>
+
+    <!-- 4. MEDIA -->
+    <section id="view-media" class="view"></section>
+
+    <!-- 5. SEARCH / DIRECTORY -->
+    <section id="view-search" class="view">
+      <input id="search-input" class="search-box" type="search" placeholder="Buscar nome, cidade, ano ou ID FamilySearch..." oninput="onSearch(this.value)" />
+      <div class="quick-tags">
+        <button class="qtag" onclick="quickSearch('Anhanguera')">Anhanguera</button>
+        <button class="qtag" onclick="quickSearch('Ilhoa')">Três Ilhoas</button>
+        <button class="qtag" onclick="quickSearch('1465')">1465</button>
+        <button class="qtag" onclick="quickSearch('Baalbek')">Baalbek</button>
+        <button class="qtag" onclick="quickSearch('Douma')">Douma</button>
+        <button class="qtag" onclick="quickSearch('Zgharta')">Zgharta</button>
+        <button class="qtag" onclick="quickSearch('Ayrouth')">Ayrouth</button>
+        <button class="qtag" onclick="quickSearch('Ndaira')">Ndaira</button>
+        <button class="qtag" onclick="quickSearch('Bacha')">Bacha</button>
+      </div>
+      <div id="search-results"></div>
+    </section>
+  </main>
+
+  <!-- BOTTOM SHEET (Fan preview) -->
+  <div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet(event)">
+    <div class="sheet" id="sheet-content"></div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lb-bar" onclick="event.stopPropagation()">
+      <span id="lb-title">Documento</span>
+      <button class="lb-close" onclick="closeLightbox()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="lb-body" onclick="event.stopPropagation()">
+      <img id="lb-img" src="" alt="" />
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tree" onclick="setTab('tree')">
+      <span class="ico">🌳</span><span>Árvore</span>
+    </button>
+    <button class="nav-btn" data-tab="fan" onclick="setTab('fan')">
+      <span class="ico">🪭</span><span>Leque</span>
+    </button>
+    <button class="nav-btn" data-tab="timeline" onclick="setTab('timeline')">
+      <span class="ico">⏳</span><span>Séculos</span>
+    </button>
+    <button class="nav-btn" data-tab="media" onclick="setTab('media')">
+      <span class="ico">📷</span><span>Mídia</span>
+    </button>
+    <button class="nav-btn" data-tab="search" onclick="setTab('search')">
+      <span class="ico">🔎</span><span>Busca</span>
+    </button>
+  </nav>
+
+  <script src="dados-arvore.js"></script>
+  <script>
+    const COUNTRY_META = {
+      BR: { label: "Brasil", flag: "🇧🇷", color: "#22c55e" },
+      PT: { label: "Açores / Portugal", flag: "🇵🇹", color: "#3b82f6" },
+      ES: { label: "Espanha", flag: "🇪🇸", color: "#ef4444" },
+      LB: { label: "Líbano", flag: "🇱🇧", color: "#10b981" },
+      AR: { label: "Rio da Prata", flag: "🇦🇷", color: "#06b6d4" }
+    };
+    const BRANCH_META = {
+      root: { label: "Você", color: "#eab308" },
+      "pat-ant": { label: "Paterno · Resende/Prado", color: "#3b82f6" },
+      "pat-sar": { label: "Paterno · Salles/Bueno/Paula", color: "#8b5cf6" },
+      "mat-bac": { label: "Materno · Bacha/El Hage", color: "#10b981" },
+      "mat-ayr": { label: "Materno · Ayrouth/Ndaira", color: "#f59e0b" }
+    };
+    const STATUS_META = {
+      confirmed: { label: "Confirmado", color: "#10b981" },
+      candidate: { label: "Candidato", color: "#f59e0b" },
+      fs_tree: { label: "Árvore FS", color: "#a855f7" }
+    };
+
+    const state = {
+      tab: "tree",
+      branch: "all",
+      currentId: "eu",
+      history: ["eu"],
+      fanRootId: "eu",
+      search: "",
+      showAllSources: false,
+      tx: 0, ty: 0, scale: 1,
+      bounds: { minX: -400, maxX: 400, minY: -400, maxY: 400 }
+    };
+
+    // Precompute generations and children map
+    const GEN_MAP = {};
+    const CHILDREN_MAP = {};
+    Object.keys(PEOPLE).forEach(k => { CHILDREN_MAP[k] = []; });
+    Object.entries(PEOPLE).forEach(([id, p]) => {
+      if (p.father && CHILDREN_MAP[p.father]) CHILDREN_MAP[p.father].push(id);
+      if (p.mother && CHILDREN_MAP[p.mother]) CHILDREN_MAP[p.mother].push(id);
+    });
+    (function computeGens() {
+      const q = [["eu", 0]];
+      while (q.length) {
+        const [id, g] = q.shift();
+        if (GEN_MAP[id] !== undefined && GEN_MAP[id] <= g) continue;
+        GEN_MAP[id] = g;
+        const p = PEOPLE[id];
+        if (!p) continue;
+        if (p.father) q.push([p.father, g + 1]);
+        if (p.mother) q.push([p.mother, g + 1]);
+      }
+    })();
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function yearsLabel(p) {
+      if (!p) return "";
+      if (p.birth && p.death) return `${p.birth} – ${p.death}`;
+      if (p.birth) return `n. ${p.birth}`;
+      if (p.death) return `† ${p.death}`;
+      return "";
+    }
+    function parseYear(s) {
+      const m = String(s || "").match(/\b(1[4-9]\d{2}|20\d{2})\b/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+    function getColor(p) {
+      const mode = (document.getElementById("color-mode") || {}).value || "branch";
+      if (mode === "country") return (COUNTRY_META[p.country] || {}).color || "#64748b";
+      if (mode === "status") return (STATUS_META[p.status] || {}).color || "#64748b";
+      return (BRANCH_META[p.branch] || {}).color || "#64748b";
+    }
+    function countAncestors(id, seen = new Set()) {
+      const p = PEOPLE[id];
+      if (!p) return 0;
+      let c = 0;
+      [p.father, p.mother].forEach(pid => {
+        if (pid && PEOPLE[pid] && !seen.has(pid)) {
+          seen.add(pid);
+          c += 1 + countAncestors(pid, seen);
+        }
+      });
+      return c;
+    }
+    function matchesBranch(id) {
+      if (state.branch === "all") return true;
+      const p = PEOPLE[id];
+      if (!p) return false;
+      if (state.branch === "paternal") return p.branch.startsWith("pat") || id === "eu";
+      return p.branch.startsWith("mat") || id === "eu";
+    }
+    function getBranchRoot() {
+      if (state.branch === "paternal") return "luiz";
+      if (state.branch === "maternal") return "brigitte";
+      return "eu";
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = document.body.classList.contains("light") ? "#ffffff" : "#0b1120";
+    }
+
+    function setBranch(b) {
+      state.branch = b;
+      document.querySelectorAll("#branch-filter .pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.b === b);
+      });
+      const root = getBranchRoot();
+      state.fanRootId = root;
+      if (!matchesBranch(state.currentId)) {
+        state.currentId = root;
+        state.history = root === "eu" ? ["eu"] : ["eu", root];
+      }
+      renderActiveTab();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.getElementById("main-scroll").scrollTop = 0;
+      renderActiveTab();
+    }
+
+    function openPerson(id, pushHistory = true) {
+      if (!PEOPLE[id]) return;
+      state.currentId = id;
+      state.showAllSources = false;
+      if (pushHistory) {
+        const idx = state.history.indexOf(id);
+        if (idx >= 0) state.history = state.history.slice(0, idx + 1);
+        else state.history.push(id);
+      }
+      if (state.tab !== "tree") setTab("tree");
+      else {
+        renderTree();
+        document.getElementById("main-scroll").scrollTop = 0;
+      }
+    }
+
+    function resetToMe() {
+      const r = getBranchRoot();
+      state.history = r === "eu" ? ["eu"] : ["eu", r];
+      openPerson(r, false);
+    }
+
+    // ==================== 1. TREE EXPLORER VIEW ====================
+    function renderTree() {
+      const id = state.currentId;
+      const p = PEOPLE[id];
+      if (!p) return;
+      const gen = GEN_MAP[id] ?? 0;
+      const cm = COUNTRY_META[p.country] || { flag: "", label: "" };
+      const bm = BRANCH_META[p.branch] || { label: "", color: "#38bdf8" };
+      const sm = STATUS_META[p.status] || { label: "", color: "#64748b" };
+      const anc = countAncestors(id);
+      const kids = CHILDREN_MAP[id] || [];
+      const sources = (SOURCES_DATA && SOURCES_DATA[id]) || [];
+
+      const crumbsHtml = state.history.map((hid, idx) => {
+        const hp = PEOPLE[hid];
+        const cls = hid === id ? "crumb current" : "crumb";
+        return `${idx > 0 ? '<span class="crumb-sep">›</span>' : ""}<button class="${cls}" onclick="openPerson('${hid}', true)">${esc(hp ? hp.short : hid)}</button>`;
+      }).join("");
+
+      const parentCard = (pid, roleLabel) => {
+        if (!pid || !PEOPLE[pid]) {
+          return `<div class="rel-card empty"><span class="rel-role">${roleLabel}</span><span class="rel-sub">Não mapeado</span></div>`;
+        }
+        const pp = PEOPLE[pid];
+        const pCol = (BRANCH_META[pp.branch] || {}).color || "#38bdf8";
+        const pFlag = (COUNTRY_META[pp.country] || {}).flag || "";
+        const pAnc = countAncestors(pid);
+        return `<button class="rel-card" style="border-left-color:${pCol}" onclick="openPerson('${pid}', true)">
+          <span class="rel-role">↑ ${roleLabel} · G${GEN_MAP[pid] ?? "?"}</span>
+          <span class="rel-name">${pFlag} ${esc(pp.short)}</span>
+          <span class="rel-sub">${esc(yearsLabel(pp) || pp.place || "")}${pAnc ? ` · +${pAnc} acima` : ""}</span>
+        </button>`;
+      };
+
+      const limit = state.showAllSources ? sources.length : 6;
+      const shownSources = sources.slice(0, limit);
+      const sourcesHtml = shownSources.length
+        ? shownSources.map(([title, url, date, isFS]) => `
+            <div class="src-item">
+              ${url
+                ? `<a class="src-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${isFS ? "📜 " : "🔗 "}${esc(title)} ↗</a>`
+                : `<div class="src-plain">📌 ${esc(title)}</div>`}
+              ${date ? `<div class="src-meta">Data: ${esc(date)}</div>` : ""}
+            </div>
+          `).join("")
+        : `<div class="src-meta">Sem fontes anexadas ainda neste perfil.</div>`;
+
+      const fsUrl = p.fsId ? `https://www.familysearch.org/pt/tree/person/details/${p.fsId}` : "";
+      const fsFanUrl = p.fsId ? `https://www.familysearch.org/pt/tree/pedigree/fanchart/${p.fsId}` : "";
+      const fsSrcUrl = p.fsId ? `https://www.familysearch.org/pt/tree/person/sources/${p.fsId}` : "";
+
+      document.getElementById("view-tree").innerHTML = `
+        <div class="crumbs">
+          ${crumbsHtml}
+          ${id !== getBranchRoot() ? `<button class="crumb" style="margin-left:auto" onclick="resetToMe()">⟲ Início</button>` : ""}
+        </div>
+
+        <div class="hero-card" style="border-top-color:${bm.color}">
+          <div class="badges">
+            <span class="badge">G${gen}</span>
+            <span class="badge" style="color:${bm.color}">${esc(bm.label)}</span>
+            <span class="badge">${cm.flag} ${esc(cm.label)}</span>
+            <span class="badge" style="color:${sm.color}">● ${esc(sm.label)}</span>
+          </div>
+          <h2 class="hero-name">${esc(p.name)}</h2>
+          <div class="hero-meta">
+            ${yearsLabel(p) ? `<div>📅 ${esc(yearsLabel(p))}</div>` : ""}
+            ${p.place ? `<div>📍 ${esc(p.place)}</div>` : ""}
+            <div>🧬 ${anc} ancestral(is) mapeado(s) acima · ${sources.length} fonte(s)</div>
+          </div>
+          <div class="fs-actions">
+            ${p.fsId
+              ? `<a class="fs-btn" href="${fsUrl}" target="_blank" rel="noopener noreferrer">🔗 FamilySearch (${esc(p.fsId)}) ↗</a>
+                 <a class="fs-btn secondary" href="${fsFanUrl}" target="_blank" rel="noopener noreferrer">🪭 Leque FS ↗</a>`
+              : `<a class="fs-btn secondary" href="https://www.familysearch.org/pt/search/tree/results?q.givenName=${encodeURIComponent(p.name)}" target="_blank" rel="noopener noreferrer">🔍 Buscar no FamilySearch ↗</a>`}
+            <button class="fs-btn secondary" onclick="focusFanOn('${id}')">🪭 Ver no Leque</button>
+          </div>
+        </div>
+
+        <div class="sec-title"><span>Pais (Subir geração ↑)</span><span>G${gen + 1}</span></div>
+        <div class="parents-grid">
+          ${parentCard(p.father, "Pai")}
+          ${parentCard(p.mother, "Mãe")}
+        </div>
+
+        ${kids.length ? `
+          <div class="sec-title"><span>Filhos (Descer geração ↓)</span><span>G${Math.max(0, gen - 1)}</span></div>
+          <div class="stack">
+            ${kids.map(cid => {
+              const cp = PEOPLE[cid];
+              const cCol = (BRANCH_META[cp.branch] || {}).color || "#38bdf8";
+              return `<button class="rel-card" style="min-height:58px;border-left-color:${cCol}" onclick="openPerson('${cid}', true)">
+                <span class="rel-name">↓ ${esc(cp.name)}</span>
+                <span class="rel-sub">${esc(yearsLabel(cp) || cp.place || "")}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        ` : ""}
+
+        ${p.bio && p.bio.length ? `
+          <div class="sec-title"><span>História & Notas</span></div>
+          <div class="info-box">
+            <ul>${p.bio.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>
+        ` : ""}
+
+        ${p.siblings && p.siblings.length ? `
+          <div class="sec-title"><span>Irmãos (${p.siblings.length})</span></div>
+          <div class="info-box">
+            <ul>${p.siblings.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>
+        ` : ""}
+
+        <div class="sec-title">
+          <span>Fontes Documentais (${sources.length})</span>
+          ${fsSrcUrl ? `<a href="${fsSrcUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">Ver no FS ↗</a>` : ""}
+        </div>
+        <div class="info-box">
+          ${sourcesHtml}
+          ${sources.length > 6 ? `<button class="more-btn" onclick="toggleAllSources()">${state.showAllSources ? "Mostrar menos" : `Ver todas as ${sources.length} fontes`}</button>` : ""}
+        </div>
+      `;
+    }
+
+    function toggleAllSources() {
+      state.showAllSources = !state.showAllSources;
+      renderTree();
+    }
+
+    function focusFanOn(id) {
+      state.fanRootId = id;
+      setTab("fan");
+    }
+
+    // ==================== 2. FAN CHART (TOUCH + PINCH ZOOM) ====================
+    function fanApply() {
+      const vp = document.getElementById("fan-vp");
+      if (vp) vp.setAttribute("transform", `translate(${state.tx.toFixed(1)},${state.ty.toFixed(1)}) scale(${state.scale.toFixed(3)})`);
+    }
+    function fanFit() {
+      const wrap = document.getElementById("fan-wrap");
+      const r = wrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const bw = Math.max(100, state.bounds.maxX - state.bounds.minX);
+      const bh = Math.max(100, state.bounds.maxY - state.bounds.minY);
+      state.scale = Math.min((r.width - 24) / bw, (r.height - 96) / bh);
+      state.tx = r.width / 2 - ((state.bounds.minX + state.bounds.maxX) / 2) * state.scale;
+      state.ty = r.height / 2 + 12 - ((state.bounds.minY + state.bounds.maxY) / 2) * state.scale;
+      fanApply();
+    }
+    function fanZoomBy(f) {
+      const wrap = document.getElementById("fan-wrap");
+      const r = wrap.getBoundingClientRect();
+      const cx = r.width / 2, cy = r.height / 2;
+      const ns = Math.min(Math.max(state.scale * f, 0.15), 6);
+      const ratio = ns / state.scale;
+      state.tx = cx - (cx - state.tx) * ratio;
+      state.ty = cy - (cy - state.ty) * ratio;
+      state.scale = ns;
+      fanApply();
+    }
+    function fanResetRoot() {
+      state.fanRootId = getBranchRoot();
+      renderFan(true);
+    }
+
+    function arcPath(r0, r1, a0, a1) {
+      const x0 = r0 * Math.cos(a0), y0 = r0 * Math.sin(a0);
+      const x1 = r1 * Math.cos(a0), y1 = r1 * Math.sin(a0);
+      const x2 = r1 * Math.cos(a1), y2 = r1 * Math.sin(a1);
+      const x3 = r0 * Math.cos(a1), y3 = r0 * Math.sin(a1);
+      const lg = (a1 - a0) > Math.PI ? 1 : 0;
+      return `M${x0.toFixed(2)},${y0.toFixed(2)} L${x1.toFixed(2)},${y1.toFixed(2)} A${r1},${r1} 0 ${lg},1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${r0},${r0} 0 ${lg},0 ${x0.toFixed(2)},${y0.toFixed(2)} Z`;
+    }
+
+    function renderFan(shouldFit = true) {
+      const svg = document.getElementById("fan-svg");
+      const mode = document.getElementById("fan-mode").value;
+      const rootId = state.fanRootId;
+      const rootP = PEOPLE[rootId];
+      if (!rootP) return;
+
+      let parts = [];
+      let maxR = 400;
+
+      if (mode === "sunburst") {
+        const ringW = 36, baseR = 54;
+        const leafMemo = {};
+        function leaves(id, depth) {
+          const key = id + ":" + depth;
+          if (leafMemo[key]) return leafMemo[key];
+          const p = PEOPLE[id];
+          if (!p || depth >= 16) return (leafMemo[key] = 1);
+          const ch = [p.father, p.mother].filter(x => x && PEOPLE[x] && matchesBranch(x));
+          if (!ch.length) return (leafMemo[key] = 1);
+          const sum = ch.reduce((acc, c) => acc + leaves(c, depth + 1), 0);
+          return (leafMemo[key] = sum);
+        }
+
+        function drawSun(id, depth, a0, a1) {
+          const p = PEOPLE[id];
+          if (!p) return;
+          const r0 = baseR + (depth - 1) * ringW;
+          const r1 = r0 + ringW - 1.5;
+          if (r1 > maxR) maxR = r1;
+          const col = getColor(p);
+          const pad = Math.min(0.008, (a1 - a0) * 0.08);
+          const sa = a0 + pad, ea = a1 - pad;
+          parts.push(`<path d="${arcPath(r0, r1, sa, ea)}" fill="${col}" fill-opacity="${id === state.currentId ? 1 : 0.85}" stroke="${id === state.currentId ? '#fff' : '#0b1120'}" stroke-width="${id === state.currentId ? 2 : 0.8}" style="cursor:pointer" onclick="openSheet('${id}')"></path>`);
+
+          const mid = (sa + ea) / 2;
+          const span = (ea - sa) * ((r0 + r1) / 2);
+          if (span > 22) {
+            const tr = (r0 + r1) / 2;
+            const tx = tr * Math.cos(mid), ty = tr * Math.sin(mid);
+            let deg = (mid * 180) / Math.PI;
+            if (deg > 90 && deg < 270) deg += 180;
+            const fs = Math.min(10, Math.max(6.5, span / 9));
+            const label = p.short.length > 14 ? p.short.slice(0, 13) + "…" : p.short;
+            parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff" font-size="${fs.toFixed(1)}" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${deg.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)})" style="pointer-events:none">${esc(label)}</text>`);
+          }
+
+          if (depth < 16) {
+            const ch = [p.father, p.mother].filter(x => x && PEOPLE[x] && matchesBranch(x));
+            if (ch.length === 1) {
+              drawSun(ch[0], depth + 1, a0, a1);
+            } else if (ch.length === 2) {
+              const w0 = leaves(ch[0], depth + 1);
+              const w1 = leaves(ch[1], depth + 1);
+              const f0 = w0 / (w0 + w1);
+              const split = a0 + (a1 - a0) * f0;
+              drawSun(ch[0], depth + 1, a0, split);
+              drawSun(ch[1], depth + 1, split, a1);
+            }
+          }
+        }
+
+        const rootKids = [rootP.father, rootP.mother].filter(x => x && PEOPLE[x] && matchesBranch(x));
+        if (rootKids.length === 1) {
+          drawSun(rootKids[0], 1, -Math.PI, Math.PI);
+        } else if (rootKids.length === 2) {
+          const w0 = leaves(rootKids[0], 1);
+          const w1 = leaves(rootKids[1], 1);
+          let f0 = w0 / (w0 + w1);
+          if (rootId === "eu") f0 = Math.min(Math.max(f0, 0.28), 0.72);
+          const split = -Math.PI + 2 * Math.PI * f0;
+          drawSun(rootKids[0], 1, -Math.PI, split);
+          drawSun(rootKids[1], 1, split, Math.PI);
+        }
+        const rc = getColor(rootP);
+        parts.push(`<circle cx="0" cy="0" r="${baseR - 2}" fill="${rc}" stroke="#fff" stroke-width="2" style="cursor:pointer" onclick="openSheet('${rootId}')"></circle>`);
+        parts.push(`<text x="0" y="-4" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" style="pointer-events:none">${esc(rootP.short)}</text>`);
+        parts.push(`<text x="0" y="12" fill="rgba(255,255,255,0.85)" font-size="9" font-weight="700" text-anchor="middle" style="pointer-events:none">G${GEN_MAP[rootId] ?? 0}</text>`);
+        state.bounds = { minX: -maxR - 12, maxX: maxR + 12, minY: -maxR - 12, maxY: maxR + 12 };
+      } else {
+        const ringW = 48, baseR = 54, maxG = 7;
+        maxR = baseR + maxG * ringW;
+        function drawClassic(id, gen, a0, a1) {
+          const p = PEOPLE[id];
+          if (!p || gen > maxG) return;
+          const r0 = baseR + (gen - 1) * ringW;
+          const r1 = r0 + ringW - 2;
+          const col = getColor(p);
+          parts.push(`<path d="${arcPath(r0, r1, a0 + 0.006, a1 - 0.006)}" fill="${col}" fill-opacity="0.88" stroke="#0b1120" stroke-width="1" style="cursor:pointer" onclick="openSheet('${id}')"></path>`);
+          const mid = (a0 + a1) / 2;
+          const span = (a1 - a0) * ((r0 + r1) / 2);
+          if (span > 24) {
+            const tr = (r0 + r1) / 2;
+            const tx = tr * Math.cos(mid), ty = tr * Math.sin(mid);
+            let deg = (mid * 180) / Math.PI + 90;
+            if (deg > 90 && deg < 270) deg += 180;
+            parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${deg.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)})" style="pointer-events:none">${esc(p.short.slice(0, 14))}</text>`);
+          }
+          const m = (a0 + a1) / 2;
+          if (p.father && matchesBranch(p.father)) drawClassic(p.father, gen + 1, a0, m);
+          if (p.mother && matchesBranch(p.mother)) drawClassic(p.mother, gen + 1, m, a1);
+        }
+        const startA = Math.PI * 0.9, endA = Math.PI * 2.1, midA = (startA + endA) / 2;
+        if (rootP.father && matchesBranch(rootP.father)) drawClassic(rootP.father, 1, startA, midA);
+        if (rootP.mother && matchesBranch(rootP.mother)) drawClassic(rootP.mother, 1, midA, endA);
+        parts.push(`<circle cx="0" cy="0" r="${baseR - 2}" fill="${getColor(rootP)}" stroke="#fff" stroke-width="2" style="cursor:pointer" onclick="openSheet('${rootId}')"></circle>`);
+        parts.push(`<text x="0" y="3" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" style="pointer-events:none">${esc(rootP.short)}</text>`);
+        state.bounds = { minX: -maxR - 12, maxX: maxR + 12, minY: -maxR - 12, maxY: baseR + 40 };
+      }
+
+      svg.innerHTML = `<g id="fan-vp">${parts.join("")}</g>`;
+      if (shouldFit) fanFit(); else fanApply();
+    }
+
+    // Touch pan + pinch zoom on fan chart
+    (function setupFanTouch() {
+      const el = document.getElementById("fan-wrap");
+      let mode = null, lx = 0, ly = 0, lastDist = 0, startScale = 1, midX = 0, midY = 0;
+
+      el.addEventListener("touchstart", e => {
+        if (e.target.closest("button") || e.target.closest("select")) return;
+        if (e.touches.length === 1) {
+          mode = "pan";
+          lx = e.touches[0].clientX;
+          ly = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          mode = "pinch";
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastDist = Math.hypot(dx, dy) || 1;
+          startScale = state.scale;
+          const r = el.getBoundingClientRect();
+          midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+          midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+        }
+      }, { passive: true });
+
+      el.addEventListener("touchmove", e => {
+        if (!mode) return;
+        if (mode === "pan" && e.touches.length === 1) {
+          const x = e.touches[0].clientX, y = e.touches[0].clientY;
+          state.tx += (x - lx);
+          state.ty += (y - ly);
+          lx = x; ly = y;
+          fanApply();
+        } else if (mode === "pinch" && e.touches.length === 2) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ns = Math.min(Math.max(startScale * (dist / lastDist), 0.15), 6);
+          const ratio = ns / state.scale;
+          state.tx = midX - (midX - state.tx) * ratio;
+          state.ty = midY - (midY - state.ty) * ratio;
+          state.scale = ns;
+          fanApply();
+        }
+      }, { passive: false });
+
+      el.addEventListener("touchend", () => { mode = null; });
+
+      // Mouse support for desktop preview of mobile.html
+      let mdown = false;
+      el.addEventListener("mousedown", e => {
+        if (e.target.closest("button") || e.target.closest("select")) return;
+        mdown = true; lx = e.clientX; ly = e.clientY;
+      });
+      window.addEventListener("mousemove", e => {
+        if (!mdown) return;
+        state.tx += e.clientX - lx; state.ty += e.clientY - ly;
+        lx = e.clientX; ly = e.clientY; fanApply();
+      });
+      window.addEventListener("mouseup", () => { mdown = false; });
+      el.addEventListener("wheel", e => {
+        e.preventDefault();
+        fanZoomBy(e.deltaY < 0 ? 1.15 : 0.87);
+      }, { passive: false });
+    })();
+
+    function openSheet(id) {
+      const p = PEOPLE[id];
+      if (!p) return;
+      const bm = BRANCH_META[p.branch] || { label: "", color: "#38bdf8" };
+      const cm = COUNTRY_META[p.country] || { flag: "", label: "" };
+      const srcs = (SOURCES_DATA && SOURCES_DATA[id]) || [];
+      document.getElementById("sheet-content").innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="badges">
+          <span class="badge">G${GEN_MAP[id] ?? "?"}</span>
+          <span class="badge" style="color:${bm.color}">${esc(bm.label)}</span>
+          <span class="badge">${cm.flag} ${esc(cm.label)}</span>
+        </div>
+        <h3 style="margin:4px 0 6px;font-size:18px">${esc(p.name)}</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
+          ${yearsLabel(p) ? `📅 ${esc(yearsLabel(p))} · ` : ""}${esc(p.place || "")} · 📜 ${srcs.length} fonte(s)
+        </div>
+        ${p.bio && p.bio.length ? `<p style="font-size:13px;line-height:1.45;margin:0 0 14px">${esc(p.bio[0])}</p>` : ""}
+        <div class="fs-actions">
+          <button class="fs-btn" onclick="closeSheet();openPerson('${id}', true)">🌳 Abrir Perfil & Fontes</button>
+          <button class="fs-btn secondary" onclick="closeSheet();state.fanRootId='${id}';renderFan(true)">🪭 Centralizar Leque</button>
+          ${p.fsId ? `<a class="fs-btn secondary" href="https://www.familysearch.org/pt/tree/person/details/${p.fsId}" target="_blank" rel="noopener noreferrer">🔗 FS (${esc(p.fsId)}) ↗</a>` : ""}
+        </div>
+      `;
+      document.getElementById("sheet-backdrop").classList.add("open");
+    }
+    function closeSheet(e) {
+      if (e && e.target !== document.getElementById("sheet-backdrop")) return;
+      document.getElementById("sheet-backdrop").classList.remove("open");
+    }
+
+    // ==================== 3. TIMELINE VIEW ====================
+    function renderTimeline() {
+      const groups = {};
+      Object.entries(PEOPLE).forEach(([id, p]) => {
+        if (!matchesBranch(id)) return;
+        const yr = parseYear(p.birth) || parseYear(p.death);
+        const cent = yr ? Math.floor((yr - 1) / 100) + 1 : 20;
+        const key = yr ? cent : 99;
+        groups[key] = groups[key] || [];
+        groups[key].push({ id, p, yr: yr || 1950 });
+      });
+      const roman = { 15: "Século XV (1401–1500)", 16: "Século XVI (1501–1600)", 17: "Século XVII (1601–1700)", 18: "Século XVIII (1701–1800)", 19: "Século XIX (1801–1900)", 20: "Século XX (1901–2000)", 21: "Século XXI (2001–2026)", 99: "Sem data exata" };
+      const html = Object.keys(groups).map(Number).sort((a, b) => a - b).map(k => {
+        const items = groups[k].sort((a, b) => a.yr - b.yr);
+        return `
+          <div class="century-hdr"><span>${roman[k] || ("Séc. " + k)}</span><span>${items.length}</span></div>
+          ${items.map(({ id, p }) => personRowHtml(id, p)).join("")}
+        `;
+      }).join("");
+      document.getElementById("view-timeline").innerHTML = html || `<div class="src-meta">Nenhum registro neste filtro.</div>`;
+    }
+
+    function personRowHtml(id, p) {
+      const col = (BRANCH_META[p.branch] || {}).color || "#38bdf8";
+      const flag = (COUNTRY_META[p.country] || {}).flag || "";
+      const sc = ((SOURCES_DATA && SOURCES_DATA[id]) || []).length;
+      return `<div class="person-row" style="border-left-color:${col}" onclick="openPerson('${id}', true)">
+        <div class="pr-main">
+          <div class="pr-name">${flag} ${esc(p.name)}</div>
+          <div class="pr-sub">${esc(yearsLabel(p))}${yearsLabel(p) && p.place ? " · " : ""}${esc(p.place || "")}</div>
+        </div>
+        <div class="pr-right">
+          <span class="gen-chip">G${GEN_MAP[id] ?? "?"}</span>
+          <span style="font-size:11px;color:var(--muted)">${p.fsId ? esc(p.fsId) : `${sc} fonte(s)`}</span>
+        </div>
+      </div>`;
+    }
+
+    // ==================== 4. MEDIA VIEW ====================
+    function renderMedia() {
+      const items = (typeof MEDIA_ITEMS !== "undefined" ? MEDIA_ITEMS : []);
+      document.getElementById("view-media").innerHTML = items.map(m => `
+        <article class="media-card">
+          <img src="${esc(m.img)}" alt="${esc(m.title)}" loading="lazy" onclick="openLightbox('${esc(m.img)}','${esc(m.title)}')" />
+          <div class="media-body">
+            <span class="badge">${esc(m.badge)}</span>
+            <h3>${esc(m.title)}</h3>
+            <p>${esc(m.caption)}</p>
+            <div class="fs-actions" style="margin-top:10px">
+              <button class="fs-btn secondary" onclick="openLightbox('${esc(m.img)}','${esc(m.title)}')">🔍 Ampliar Imagem</button>
+              ${m.pdf ? `<a class="fs-btn" href="${esc(m.pdf)}" target="_blank" rel="noopener noreferrer">📄 Abrir PDF Original ↗</a>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openLightbox(src, title) {
+      document.getElementById("lb-img").src = src;
+      document.getElementById("lb-title").textContent = title;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    // ==================== 5. SEARCH VIEW ====================
+    function onSearch(v) {
+      state.search = v.trim().toLowerCase();
+      renderSearch();
+    }
+    function quickSearch(term) {
+      const inp = document.getElementById("search-input");
+      inp.value = term;
+      onSearch(term);
+    }
+    function renderSearch() {
+      const q = state.search;
+      const list = Object.entries(PEOPLE)
+        .filter(([id, p]) => matchesBranch(id))
+        .filter(([id, p]) => {
+          if (!q) return true;
+          const hay = [p.name, p.short, p.place, p.birth, p.death, p.fsId, ...(p.bio || []), ...(p.siblings || [])].join(" ").toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => (GEN_MAP[a[0]] ?? 99) - (GEN_MAP[b[0]] ?? 99));
+
+      document.getElementById("search-results").innerHTML =
+        `<div class="sec-title" style="margin-top:4px"><span>Resultados</span><span>${list.length} pessoa(s)</span></div>` +
+        (list.length ? list.map(([id, p]) => personRowHtml(id, p)).join("") : `<div class="info-box"><div class="src-meta">Nenhuma pessoa encontrada para "${esc(q)}".</div></div>`);
+    }
+
+    function renderActiveTab() {
+      const total = Object.keys(PEOPLE).length;
+      const totalSrc = Object.values(SOURCES_DATA || {}).reduce((a, b) => a + b.length, 0);
+      document.getElementById("subtitle-stats").textContent = `${total} pessoas · ${totalSrc} fontes · 1465–2026`;
+      if (state.tab === "tree") renderTree();
+      else if (state.tab === "fan") renderFan(true);
+      else if (state.tab === "timeline") renderTimeline();
+      else if (state.tab === "media") renderMedia();
+      else if (state.tab === "search") renderSearch();
+    }
+
+    window.addEventListener("resize", () => { if (state.tab === "fan") fanFit(); });
+    renderActiveTab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árvore Genealógica Interativa — 1465 a 2026</title>
+  <style>
+    :root {
+      --bg: #0c1117;
+      --surface: #141b24;
+      --card: #1b2431;
+      --card-hover: #222e3e;
+      --border: #2a3748;
+      --text: #edf2f7;
+      --muted: #8fa3b8;
+      --accent: #38bdf8;
+      --c-pat-ant: #3b82f6;
+      --c-pat-sar: #8b5cf6;
+      --c-mat-bac: #10b981;
+      --c-mat-ayr: #f59e0b;
+      --c-root: #eab308;
+      --c-br: #22c55e;
+      --c-pt: #3b82f6;
+      --c-es: #ef4444;
+      --c-lb: #10b981;
+      --c-ar: #06b6d4;
+      --line: #475a70;
+    }
+    body.light {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f0f4f8;
+      --border: #d6dfe8;
+      --text: #15202b;
+      --muted: #5b6d80;
+      --accent: #0284c7;
+      --line: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand span { font-size: 11.5px; color: var(--muted); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--card-hover); }
+    .btn.primary { background: var(--c-pat-ant); border-color: var(--c-pat-ant); color: #fff; }
+    .btn.primary:hover { filter: brightness(1.1); }
+
+    select, input[type="search"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="search"]:focus, select:focus { border-color: var(--accent); }
+
+    /* Subbar */
+    .subbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); }
+    .crumbs button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .crumbs button:hover { border-color: var(--accent); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 270px; }
+      .sidebar { border-left: none !important; border-top: 1px solid var(--border); }
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    .canvas-wrap svg { width: 100%; height: 100%; display: block; }
+
+    .floating-tools {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      z-index: 10;
+    }
+    .floating-tools button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 30px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .floating-tools button.wide { width: auto; padding: 0 10px; font-size: 11.5px; font-weight: 600; }
+    .floating-tools button:hover { background: var(--card-hover); }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      max-width: 280px;
+      z-index: 30;
+      display: none;
+    }
+    .tooltip .tt-name { font-weight: 700; color: var(--text); }
+    .tooltip .tt-meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    /* Scroll views (Timeline, Directory/Photos) */
+    .scroll-stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+    .century-block { margin-bottom: 24px; }
+    .century-hdr {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .tl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--c-pat-ant);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .tl-card:hover { background: var(--card-hover); transform: translateY(-1px); }
+    .tl-card.selected { box-shadow: 0 0 0 2px var(--c-root); }
+    .tl-top { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+    .tl-name { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+    .tl-place { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .lifebar-bg { height: 4px; background: var(--bg); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+    .lifebar-fill { height: 100%; border-radius: 4px; }
+
+    /* Photos / Media */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .photo-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .photo-card img { width: 100%; display: block; background: #000; max-height: 360px; object-fit: contain; }
+    .photo-card .cap { padding: 14px; font-size: 12.5px; }
+    .photo-card .cap h3 { font-size: 14px; margin-bottom: 4px; }
+    .photo-card .cap p { color: var(--muted); }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sb-badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: #34d399; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.12); }
+    .pill.cand { color: #fbbf24; border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.12); }
+    .pill.tree { color: #c084fc; border-color: rgba(168,85,247,0.4); background: rgba(168,85,247,0.12); }
+    .sb-name { font-size: 18px; font-weight: 800; line-height: 1.25; }
+    .sb-sub { font-size: 12px; color: var(--muted); }
+    .sb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sb-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    .sb-box h4 {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .sb-box ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+    .rel-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 5px;
+    }
+    .rel-btn:hover { border-color: var(--accent); }
+    .rel-btn span { display: block; font-size: 10.5px; color: var(--muted); }
+    a.fs-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 12px; }
+    a.fs-link:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+    .mobile-banner { display: none; }
+    @media (max-width: 768px) {
+      .mobile-banner {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: linear-gradient(90deg, #1d4ed8, #7c3aed); color: #fff;
+        padding: 9px 14px; font-size: 13px; font-weight: 600;
+      }
+      .mobile-banner a {
+        background: #fff; color: #1e293b; text-decoration: none; padding: 6px 12px;
+        border-radius: 999px; font-weight: 700; white-space: nowrap; font-size: 12px;
+      }
+      .mobile-banner button {
+        background: transparent; border: none; color: rgba(255,255,255,0.85);
+        font-size: 16px; cursor: pointer; padding: 2px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-banner" id="mobile-banner">
+    <span>📱 Está no celular? Temos uma versão feita para toque!</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <a href="mobile.html">Abrir Mobile →</a>
+      <button onclick="document.getElementById('mobile-banner').style.display='none'" aria-label="Fechar">✕</button>
+    </div>
+  </div>
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div>
+        <h1>Árvore Genealógica Interativa</h1>
+        <span id="stats-line">Carregando ancestrais...</span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <!-- Views -->
+      <div class="seg" id="view-seg">
+        <button class="active" data-view="pedigree" onclick="setView('pedigree')">Diagrama</button>
+        <button data-view="fan" onclick="setView('fan')">Gráfico de Leque</button>
+        <button data-view="timeline" onclick="setView('timeline')">Linha do Tempo</button>
+        <button data-view="gallery" onclick="setView('gallery')">Fotos & Busca</button>
+      </div>
+
+      <!-- Branch Filter -->
+      <div class="seg" id="branch-seg">
+        <button class="active" data-branch="all" onclick="setBranchFilter('all')">Completa (Você)</button>
+        <button data-branch="paternal" onclick="setBranchFilter('paternal')">Só Paterno</button>
+        <button data-branch="maternal" onclick="setBranchFilter('maternal')">Só Materno</button>
+      </div>
+
+      <!-- Color Mode -->
+      <select id="color-mode" onchange="renderCurrentView()" title="Colorir por">
+        <option value="branch">Cores: Por Ramo</option>
+        <option value="country">Cores: Por País</option>
+        <option value="status">Cores: Por Status</option>
+      </select>
+
+      <!-- Fan Mode -->
+      <select id="fan-mode" onchange="renderCurrentView()" title="Modo do Gráfico de Leque">
+        <option value="sunburst" selected>Leque: Completo (16 gerações)</option>
+        <option value="classic">Leque: Clássico (binário, 7 anéis)</option>
+      </select>
+
+      <!-- Max Generations -->
+      <select id="gen-depth" onchange="renderCurrentView()" title="Gerações exibidas">
+        <option value="4">Até 4 gerações</option>
+        <option value="6">Até 6 gerações</option>
+        <option value="8">Até 8 gerações</option>
+        <option value="16" selected>Todas (16 gerações)</option>
+      </select>
+
+      <input id="quick-search" type="search" placeholder="Buscar nome, local, ano..." oninput="onSearchInput(this.value)" />
+      <a class="btn" href="mobile.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="Abrir versão otimizada para celular">📱 Mobile</a>
+      <button class="btn" onclick="toggleTheme()" title="Alternar tema claro/escuro">☀/☾</button>
+    </div>
+  </div>
+
+  <!-- SUBBAR -->
+  <div class="subbar">
+    <div class="crumbs" id="crumbs"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <div class="stage">
+      <!-- SVG Stage (Pedigree + Fan) -->
+      <div id="svg-stage" class="canvas-wrap">
+        <svg id="main-svg"></svg>
+        <div class="floating-tools">
+          <button onclick="zoomBy(1.22)" title="Aproximar">+</button>
+          <button onclick="zoomBy(0.82)" title="Afastar">−</button>
+          <button class="wide" onclick="fitView()">Ajustar</button>
+          <button class="wide" onclick="resetRoot()">Voltar a Você</button>
+        </div>
+        <div id="tooltip" class="tooltip"></div>
+      </div>
+
+      <!-- Timeline Stage -->
+      <div id="timeline-stage" class="scroll-stage hidden"></div>
+
+      <!-- Gallery & Directory Stage -->
+      <div id="gallery-stage" class="scroll-stage hidden"></div>
+    </div>
+
+    <!-- Detail Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+  </div>
+
+  <script src="dados-arvore.js"></script>
+  <script>
+    // =========================================================================
+    // BASE GENEALÓGICA COMPLETA (G0 a G16 — 1465 a 2026)
+    // =========================================================================
+    // Dados carregados de dados-arvore.js (PEOPLE, SOURCES_DATA, MEDIA_ITEMS)
+
+    // =========================================================================
+    // STATE & HELPERS
+    // =========================================================================
+    let state = {
+      view: "pedigree",       // pedigree | fan | timeline | gallery
+      branchFilter: "all",    // all | paternal | maternal
+      rootId: "eu",
+      selectedId: "barjout",
+      history: ["eu"],
+      search: "",
+      tx: 0, ty: 0, scale: 1
+    };
+
+    const COUNTRY_META = {
+      BR: { label: "Brasil", flag: "🇧🇷", color: "#22c55e" },
+      PT: { label: "Açores / Portugal", flag: "🇵🇹", color: "#3b82f6" },
+      ES: { label: "Espanha", flag: "🇪🇸", color: "#ef4444" },
+      LB: { label: "Líbano (Baalbek / Douma / Zgharta)", flag: "🇱🇧", color: "#10b981" },
+      AR: { label: "Rio da Prata", flag: "🇦🇷", color: "#06b6d4" }
+    };
+
+    const BRANCH_META = {
+      root: { label: "Você", color: "#eab308" },
+      "pat-ant": { label: "Paterno · Resende / Prado", color: "#3b82f6" },
+      "pat-sar": { label: "Paterno · Salles / Paula / Bueno", color: "#8b5cf6" },
+      "mat-bac": { label: "Materno · Bacha / El Hage", color: "#10b981" },
+      "mat-ayr": { label: "Materno · Ayrouth / Ndaira", color: "#f59e0b" }
+    };
+
+    const STATUS_META = {
+      confirmed: { label: "Confirmado", color: "#10b981", pill: "ok" },
+      candidate: { label: "Candidato a confirmar", color: "#f59e0b", pill: "cand" },
+      fs_tree: { label: "Árvore FamilySearch", color: "#a855f7", pill: "tree" }
+    };
+
+    function getColor(p) {
+      const mode = document.getElementById("color-mode").value;
+      if (mode === "country") return (COUNTRY_META[p.country] || COUNTRY_META.BR).color;
+      if (mode === "status") return (STATUS_META[p.status] || STATUS_META.fs_tree).color;
+      return (BRANCH_META[p.branch] || BRANCH_META.root).color;
+    }
+
+    function parseYear(str) {
+      if (!str) return null;
+      const m = String(str).match(/(1[4-9]\d{2}|20\d{2})/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    function yearsLabel(p) {
+      const b = p.birth || "";
+      const d = p.death || "";
+      if (b && d) return `${b} – ${d}`;
+      if (b) return b;
+      if (d) return `† ${d}`;
+      return "";
+    }
+
+    function countAncestors(id, seen = new Set()) {
+      const p = PEOPLE[id];
+      if (!p || seen.has(id)) return 0;
+      seen.add(id);
+      let c = 0;
+      if (p.father && PEOPLE[p.father]) c += 1 + countAncestors(p.father, seen);
+      if (p.mother && PEOPLE[p.mother]) c += 1 + countAncestors(p.mother, seen);
+      return c;
+    }
+
+    function getChildrenOf(id) {
+      return Object.entries(PEOPLE)
+        .filter(([, p]) => p.father === id || p.mother === id)
+        .map(([cid]) => cid);
+    }
+
+    function getGenerationMap(rootId) {
+      const gen = {};
+      const q = [[rootId, 0]];
+      while (q.length) {
+        const [id, g] = q.shift();
+        if (!PEOPLE[id]) continue;
+        if (gen[id] === undefined || g < gen[id]) {
+          gen[id] = g;
+          if (PEOPLE[id].father) q.push([PEOPLE[id].father, g + 1]);
+          if (PEOPLE[id].mother) q.push([PEOPLE[id].mother, g + 1]);
+        }
+      }
+      return gen;
+    }
+
+    function matchesBranch(p) {
+      if (state.branchFilter === "all") return true;
+      if (state.branchFilter === "paternal") return p.branch.startsWith("pat") || p.branch === "root";
+      if (state.branchFilter === "maternal") return p.branch.startsWith("mat") || p.branch === "root";
+      return true;
+    }
+
+    // =========================================================================
+    // NAVIGATION & CONTROLS
+    // =========================================================================
+    function setView(v) {
+      state.view = v;
+      document.querySelectorAll("#view-seg button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      document.getElementById("svg-stage").classList.toggle("hidden", v !== "pedigree" && v !== "fan");
+      document.getElementById("timeline-stage").classList.toggle("hidden", v !== "timeline");
+      document.getElementById("gallery-stage").classList.toggle("hidden", v !== "gallery");
+      renderCurrentView();
+    }
+
+    function setBranchFilter(f) {
+      state.branchFilter = f;
+      document.querySelectorAll("#branch-seg button").forEach(b => b.classList.toggle("active", b.dataset.branch === f));
+      if (f === "all") setRoot("eu", false);
+      else if (f === "paternal") setRoot("luiz", false);
+      else if (f === "maternal") setRoot("brigitte", false);
+      renderCurrentView();
+    }
+
+    function setRoot(id, pushHistory = true) {
+      if (!PEOPLE[id]) return;
+      state.rootId = id;
+      if (pushHistory && state.history[state.history.length - 1] !== id) {
+        state.history.push(id);
+      } else if (!pushHistory) {
+        state.history = id === "eu" ? ["eu"] : ["eu", id];
+      }
+      selectPerson(id);
+      renderCurrentView();
+    }
+
+    function resetRoot() {
+      state.branchFilter = "all";
+      document.querySelectorAll("#branch-seg button").forEach(b => b.classList.toggle("active", b.dataset.branch === "all"));
+      setRoot("eu", false);
+    }
+
+    function onSearchInput(val) {
+      state.search = val.trim().toLowerCase();
+      if (state.search && (state.view === "pedigree" || state.view === "fan")) {
+        // Highlight match or switch to gallery if desired; highlight directly in SVG + show count
+      }
+      renderCurrentView();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // LEGEND & BREADCRUMBS
+    // =========================================================================
+    function renderBars() {
+      const total = Object.keys(PEOPLE).length;
+      const gens = getGenerationMap("eu");
+      const maxG = Math.max(...Object.values(gens));
+      document.getElementById("stats-line").textContent = `${total} pessoas · ${maxG + 1} gerações (1465–2026) · Centro atual: ${PEOPLE[state.rootId].short}`;
+
+      const crumbs = document.getElementById("crumbs");
+      crumbs.innerHTML = `<span>Raiz da visualização:</span> ` + state.history.map((id, idx) =>
+        `<button onclick="jumpHistory(${idx})">${PEOPLE[id].short}</button>`
+      ).join(" › ");
+
+      const mode = document.getElementById("color-mode").value;
+      const items = mode === "country" ? Object.values(COUNTRY_META)
+        : mode === "status" ? Object.values(STATUS_META)
+        : Object.values(BRANCH_META);
+      document.getElementById("legend").innerHTML = items.map(it =>
+        `<span><span class="dot" style="background:${it.color}"></span>${it.flag ? it.flag + " " : ""}${it.label}</span>`
+      ).join("");
+    }
+
+    function jumpHistory(idx) {
+      state.history = state.history.slice(0, idx + 1);
+      state.rootId = state.history[idx];
+      selectPerson(state.rootId);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // VIEW 1: DIAGRAMA DE ÁRVORE INTERATIVO (SVG TIDY PEDIGREE, TODAS GERAÇÕES!)
+    // =========================================================================
+    let svgContentBounds = { minX: 0, minY: 0, maxX: 1000, maxY: 600 };
+
+    function renderPedigree(shouldFit = true) {
+      const svg = document.getElementById("main-svg");
+      const maxDepth = parseInt(document.getElementById("gen-depth").value, 10);
+      const NODE_W = 206, NODE_H = 58, COL_GAP = 64, ROW_GAP = 16;
+
+      // Build tree structure from rootId (allowing duplicates in pedigree collapse cleanly via unique instance keys)
+      let instanceCounter = 0;
+      function buildTree(id, depth) {
+        const p = PEOPLE[id];
+        if (!p) return null;
+        const node = { key: `${id}_${instanceCounter++}`, id, p, depth, children: [] };
+        if (depth < maxDepth) {
+          if (p.father && PEOPLE[p.father]) node.children.push(buildTree(p.father, depth + 1));
+          if (p.mother && PEOPLE[p.mother]) node.children.push(buildTree(p.mother, depth + 1));
+        }
+        return node;
+      }
+
+      const root = buildTree(state.rootId, 0);
+      let nextY = 0;
+      const nodes = [];
+      const links = [];
+
+      function layout(node) {
+        node.x = node.depth * (NODE_W + COL_GAP);
+        if (!node.children.length) {
+          node.y = nextY;
+          nextY += NODE_H + ROW_GAP;
+        } else {
+          node.children.forEach(layout);
+          const first = node.children[0].y;
+          const last = node.children[node.children.length - 1].y;
+          node.y = (first + last) / 2;
+          node.children.forEach(ch => links.push({ from: node, to: ch }));
+        }
+        nodes.push(node);
+      }
+      layout(root);
+
+      const minX = -30, minY = -44;
+      const maxX = Math.max(...nodes.map(n => n.x + NODE_W)) + 40;
+      const maxY = Math.max(...nodes.map(n => n.y + NODE_H)) + 40;
+      svgContentBounds = { minX, minY, maxX, maxY };
+
+      // Column headers
+      const maxCol = Math.max(...nodes.map(n => n.depth));
+      const baseGen = getGenerationMap("eu")[state.rootId] || 0;
+      let colHeaders = "";
+      for (let d = 0; d <= maxCol; d++) {
+        const gNum = baseGen + d;
+        const gLabels = ["Você", "Pais", "Avós", "Bisavós", "Trisavós", "Tataravós"];
+        const lbl = gLabels[gNum] ? `G${gNum} · ${gLabels[gNum]}` : `Geração ${gNum}`;
+        colHeaders += `<text x="${d * (NODE_W + COL_GAP) + NODE_W / 2}" y="-16" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700">${lbl.toUpperCase()}</text>`;
+      }
+
+      let linkSvg = links.map(l => {
+        const x1 = l.from.x + NODE_W;
+        const y1 = l.from.y + NODE_H / 2;
+        const x2 = l.to.x;
+        const y2 = l.to.y + NODE_H / 2;
+        const mx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--line)" stroke-width="1.6" opacity="0.7" />`;
+      }).join("");
+
+      let nodeSvg = nodes.map(n => {
+        const p = n.p;
+        const col = getColor(p);
+        const isSel = n.id === state.selectedId;
+        const isMatch = state.search && (p.name.toLowerCase().includes(state.search) || (p.place || "").toLowerCase().includes(state.search) || yearsLabel(p).toLowerCase().includes(state.search));
+        const flag = (COUNTRY_META[p.country] || {}).flag || "";
+        const yrs = yearsLabel(p);
+        const hasMore = (n.depth === maxDepth) && (p.father || p.mother);
+        const stroke = isMatch ? "#facc15" : isSel ? "#f59e0b" : "var(--border)";
+        const sw = (isMatch || isSel) ? 2.5 : 1;
+        const dash = p.status === "candidate" ? 'stroke-dasharray="4 3"' : "";
+        const titleTxt = p.name.length > 26 ? p.name.slice(0, 25) + "…" : p.name;
+        const subTxt = `${flag} ${yrs || p.place || ""}`.slice(0, 30);
+
+        return `<g class="ped-node" transform="translate(${n.x},${n.y})" style="cursor:pointer"
+          onclick="onNodeClick('${n.id}')"
+          ondblclick="setRoot('${n.id}')"
+          onmousemove="showTip(event,'${n.id}',${baseGen + n.depth})"
+          onmouseleave="hideTip()">
+          <rect width="${NODE_W}" height="${NODE_H}" rx="9" fill="var(--card)" stroke="${stroke}" stroke-width="${sw}" ${dash} />
+          <rect width="5" height="${NODE_H}" rx="2" fill="${col}" />
+          <text x="14" y="23" fill="var(--text)" font-size="12.5" font-weight="700">${esc(titleTxt)}</text>
+          <text x="14" y="42" fill="var(--muted)" font-size="11">${esc(subTxt)}</text>
+          ${hasMore ? `<circle cx="${NODE_W - 10}" cy="${NODE_H / 2}" r="6" fill="${col}" /><text x="${NODE_W - 10}" y="${NODE_H / 2 + 3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">+</text>` : ""}
+        </g>`;
+      }).join("");
+
+      svg.innerHTML = `<g id="viewport">${colHeaders}${linkSvg}${nodeSvg}</g>`;
+      if (shouldFit) fitView(); else applyTransform();
+    }
+
+    // =========================================================================
+    // VIEW 2: GRÁFICO DE LEQUE (COMPLETO 16 GERAÇÕES OU CLÁSSICO BINÁRIO)
+    // =========================================================================
+    function renderFanChart(shouldFit = true) {
+      const svg = document.getElementById("main-svg");
+      const fanMode = document.getElementById("fan-mode").value;
+      const requestedDepth = parseInt(document.getElementById("gen-depth").value, 10);
+      const baseGen = getGenerationMap("eu")[state.rootId] || 0;
+
+      function polar(r, deg) {
+        const rad = (deg * Math.PI) / 180;
+        return [r * Math.cos(rad), r * Math.sin(rad)];
+      }
+
+      function arcPath(r1, r2, a1, a2) {
+        const span = a2 - a1;
+        if (span >= 359.5) a2 = a1 + 359.5;
+        const [x1, y1] = polar(r2, a1);
+        const [x2, y2] = polar(r2, a2);
+        const [x3, y3] = polar(r1, a2);
+        const [x4, y4] = polar(r1, a1);
+        const large = (a2 - a1) > 180 ? 1 : 0;
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r2} ${r2} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${r1} ${r1} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
+      }
+
+      if (fanMode === "sunburst") {
+        // PROPORTIONAL SUNBURST: mostra TODAS as gerações existentes (até 16!) sem desperdiçar espaço em ramos vazios
+        function buildTree(id, depth) {
+          const p = PEOPLE[id];
+          if (!p) return null;
+          const n = { id, p, depth, children: [], weight: 0 };
+          if (depth < requestedDepth) {
+            if (p.father && PEOPLE[p.father]) n.children.push(buildTree(p.father, depth + 1));
+            if (p.mother && PEOPLE[p.mother]) n.children.push(buildTree(p.mother, depth + 1));
+          }
+          n.weight = n.children.length ? n.children.reduce((s, c) => s + c.weight, 0) : 1;
+          return n;
+        }
+
+        const rootNode = buildTree(state.rootId, 0);
+        let maxDepthFound = 0;
+        (function findMax(n) {
+          if (n.depth > maxDepthFound) maxDepthFound = n.depth;
+          n.children.forEach(findMax);
+        })(rootNode);
+
+        const innerR = 58;
+        const ringW = maxDepthFound <= 6 ? 68 : maxDepthFound <= 10 ? 54 : 44;
+        const totalR = innerR + maxDepthFound * ringW + 30;
+        svgContentBounds = { minX: -totalR, minY: -totalR, maxX: totalR, maxY: totalR };
+
+        let wedges = "";
+        let ringGuides = "";
+        for (let g = 1; g <= maxDepthFound; g++) {
+          const r = innerR + (g - 0.5) * ringW;
+          ringGuides += `<text x="0" y="${(-r).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--muted)" font-size="9" font-weight="700" opacity="0.55" style="pointer-events:none">G${baseGen + g}</text>`;
+        }
+
+        function drawSun(node, a1, a2) {
+          if (node.depth > 0) {
+            const g = node.depth;
+            const r1 = innerR + (g - 1) * ringW;
+            const r2 = r1 + ringW - 2;
+            const p = node.p;
+            const span = a2 - a1;
+            const pad = Math.min(0.25, span * 0.08);
+            const d = arcPath(r1, r2, a1 + pad, a2 - pad);
+            const col = getColor(p);
+            const isSel = node.id === state.selectedId;
+            const isMatch = state.search && (p.name.toLowerCase().includes(state.search) || (p.place || "").toLowerCase().includes(state.search));
+            const stroke = isMatch ? "#facc15" : isSel ? "#f59e0b" : "var(--bg)";
+            const sw = (isMatch || isSel) ? 2.4 : 0.9;
+            const midA = (a1 + a2) / 2;
+            const midR = (r1 + r2) / 2;
+            const [tx, ty] = polar(midR, midA);
+
+            let labelSvg = "";
+            if (span >= 4.2) {
+              const tangential = span >= 26 && g <= 4;
+              let rot = tangential ? midA + 90 : midA;
+              if (tangential && rot > 90 && rot < 270) rot += 180;
+              if (!tangential && (midA < -90 || midA > 90)) rot += 180;
+              const maxChars = tangential ? 18 : Math.max(7, Math.floor(ringW / 5.2));
+              const lbl = p.short.length > maxChars ? p.short.slice(0, maxChars - 1) + "…" : p.short;
+              const fSize = tangential ? 11 : span >= 10 ? 9 : 7.5;
+              labelSvg = `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${rot.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="${fSize}" font-weight="700" style="pointer-events:none; text-shadow:0 1px 2px rgba(0,0,0,0.75);">${esc(lbl)}</text>`;
+            }
+
+            const hasMore = (g === requestedDepth) && (p.father || p.mother);
+            const [ox, oy] = polar(r2 + 6, midA);
+            wedges += `<g style="cursor:pointer"
+              onclick="onNodeClick('${node.id}')"
+              ondblclick="setRoot('${node.id}')"
+              onmousemove="showTip(event,'${node.id}',${baseGen + g})"
+              onmouseleave="hideTip()">
+              <path d="${d}" fill="${col}" fill-opacity="${isSel ? 0.95 : 0.78}" stroke="${stroke}" stroke-width="${sw}" />
+              ${labelSvg}
+              ${hasMore ? `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="3.5" fill="${col}" />` : ""}
+            </g>`;
+          }
+
+          if (!node.children.length) return;
+          // At root with both branches, guarantee at least 26% of circle to smaller side so maternal Douma stays spacious & readable
+          if (node.depth === 0 && node.children.length === 2) {
+            const w0 = node.children[0].weight, w1 = node.children[1].weight;
+            let share0 = w0 / (w0 + w1);
+            if (share0 > 0.74) share0 = 0.74;
+            if (share0 < 0.26) share0 = 0.26;
+            const split = a1 + (a2 - a1) * share0;
+            drawSun(node.children[0], a1, split);
+            drawSun(node.children[1], split, a2);
+          } else {
+            let cur = a1;
+            const totalW = node.children.reduce((s, c) => s + c.weight, 0);
+            node.children.forEach(ch => {
+              const nxt = cur + (a2 - a1) * (ch.weight / totalW);
+              drawSun(ch, cur, nxt);
+              cur = nxt;
+            });
+          }
+        }
+
+        drawSun(rootNode, -90, 270);
+
+        const root = PEOPLE[state.rootId];
+        const rootCircle = `<g style="cursor:pointer" onclick="onNodeClick('${state.rootId}')" onmousemove="showTip(event,'${state.rootId}',${baseGen})" onmouseleave="hideTip()">
+          <circle cx="0" cy="0" r="${innerR - 3}" fill="var(--card)" stroke="${getColor(root)}" stroke-width="4" />
+          <text x="0" y="-6" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">${esc(root.short)}</text>
+          <text x="0" y="11" text-anchor="middle" fill="var(--muted)" font-size="10">G${baseGen} → G${baseGen + maxDepthFound}</text>
+        </g>`;
+
+        svg.innerHTML = `<g id="viewport">${wedges}${ringGuides}${rootCircle}</g>`;
+        if (shouldFit) fitView(); else applyTransform();
+        return;
+      }
+
+      // CLÁSSICO BINÁRIO (240°, até 7 anéis — estilo FamilySearch tradicional)
+      const maxGen = Math.min(requestedDepth, 7);
+      const innerR = 64;
+      const ringW = maxGen <= 5 ? 78 : maxGen === 6 ? 68 : 60;
+      const totalR = innerR + maxGen * ringW + 28;
+      svgContentBounds = { minX: -totalR, minY: -totalR, maxX: totalR, maxY: totalR * 0.65 };
+
+      const START_DEG = -210;
+      const SWEEP_DEG = 240;
+      let wedges = "";
+
+      function drawSlot(id, g, a1, a2) {
+        const r1 = innerR + (g - 1) * ringW;
+        const r2 = r1 + ringW - 2;
+        const p = id ? PEOPLE[id] : null;
+        const d = arcPath(r1, r2, a1 + 0.25, a2 - 0.25);
+
+        if (!p) {
+          wedges += `<path d="${d}" fill="var(--card)" opacity="0.22" stroke="var(--border)" stroke-width="0.6" />`;
+          return;
+        }
+
+        const col = getColor(p);
+        const isSel = id === state.selectedId;
+        const isMatch = state.search && (p.name.toLowerCase().includes(state.search) || (p.place || "").toLowerCase().includes(state.search));
+        const stroke = isMatch ? "#facc15" : isSel ? "#f59e0b" : "var(--bg)";
+        const sw = (isMatch || isSel) ? 2.6 : 1.1;
+        const midA = (a1 + a2) / 2;
+        const midR = (r1 + r2) / 2;
+        const [tx, ty] = polar(midR, midA);
+
+        let rot, lbl, fontSize;
+        if (g <= 3) {
+          rot = midA + 90;
+          if (rot > 90 && rot < 270) rot += 180;
+          lbl = p.short;
+          fontSize = g === 1 ? 12.5 : g === 2 ? 11.5 : 10.5;
+        } else {
+          rot = midA;
+          if (midA < -90 || midA > 90) rot += 180;
+          const maxChars = g <= 5 ? 14 : 11;
+          lbl = p.short.length > maxChars ? p.short.slice(0, maxChars - 1) + "…" : p.short;
+          fontSize = g === 4 ? 10 : g === 5 ? 9 : g === 6 ? 8 : 7.2;
+        }
+
+        const hasMore = g === maxGen && (p.father || p.mother);
+        const [ox, oy] = polar(r2 + 7, midA);
+
+        wedges += `<g style="cursor:pointer"
+          onclick="onNodeClick('${id}')"
+          ondblclick="setRoot('${id}')"
+          onmousemove="showTip(event,'${id}',${baseGen + g})"
+          onmouseleave="hideTip()">
+          <path d="${d}" fill="${col}" fill-opacity="${isSel ? 0.92 : 0.72}" stroke="${stroke}" stroke-width="${sw}" />
+          <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${rot.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)})"
+            text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="${fontSize}" font-weight="700"
+            style="pointer-events:none; text-shadow: 0 1px 2px rgba(0,0,0,0.65);">${esc(lbl)}</text>
+          ${hasMore ? `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="3.5" fill="${col}" />` : ""}
+        </g>`;
+
+        if (g < maxGen) {
+          const mid = (a1 + a2) / 2;
+          drawSlot(p.father, g + 1, a1, mid);
+          drawSlot(p.mother, g + 1, mid, a2);
+        }
+      }
+
+      const root = PEOPLE[state.rootId];
+      const midRoot = START_DEG + SWEEP_DEG / 2;
+      if (maxGen >= 1) {
+        drawSlot(root.father, 1, START_DEG, midRoot);
+        drawSlot(root.mother, 1, midRoot, START_DEG + SWEEP_DEG);
+      }
+
+      const rCol = getColor(root);
+      const rootCircle = `<g style="cursor:pointer" onclick="onNodeClick('${state.rootId}')" onmousemove="showTip(event,'${state.rootId}',${baseGen})" onmouseleave="hideTip()">
+        <circle cx="0" cy="0" r="${innerR - 3}" fill="var(--card)" stroke="${rCol}" stroke-width="4" />
+        <text x="0" y="-6" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800">${esc(root.short)}</text>
+        <text x="0" y="12" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(yearsLabel(root) || "G" + baseGen)}</text>
+      </g>`;
+
+      const hint = `<text x="0" y="${innerR + 42}" text-anchor="middle" fill="var(--muted)" font-size="11.5">Modo Clássico (7 anéis): duplo clique em qualquer fatia com bolinha para continuar subindo — ou mude para "Leque: Completo (16 gerações)"</text>`;
+
+      svg.innerHTML = `<g id="viewport">${wedges}${rootCircle}${hint}</g>`;
+      if (shouldFit) fitView(); else applyTransform();
+    }
+
+    // =========================================================================
+    // VIEW 3: LINHA DO TEMPO (1465–2026)
+    // =========================================================================
+    function renderTimeline() {
+      const box = document.getElementById("timeline-stage");
+      const gens = getGenerationMap("eu");
+      const list = Object.entries(PEOPLE)
+        .filter(([, p]) => matchesBranch(p))
+        .filter(([, p]) => !state.search || p.name.toLowerCase().includes(state.search) || (p.place || "").toLowerCase().includes(state.search) || yearsLabel(p).toLowerCase().includes(state.search))
+        .map(([id, p]) => {
+          const by = parseYear(p.birth);
+          const dy = parseYear(p.death);
+          const approxYear = by || (dy ? dy - 50 : (2000 - (gens[id] || 0) * 30));
+          return { id, p, by, dy, approxYear, gen: gens[id] ?? 0 };
+        })
+        .sort((a, b) => a.approxYear - b.approxYear);
+
+      const centuries = {};
+      list.forEach(item => {
+        const c = Math.floor(item.approxYear / 100) + 1;
+        const roman = { 15: "Século XV (1401–1500)", 16: "Século XVI (1501–1600)", 17: "Século XVII (1601–1700)", 18: "Século XVIII (1701–1800)", 19: "Século XIX (1801–1900)", 20: "Século XX (1901–2000)", 21: "Século XXI" }[c] || `Século ${c}`;
+        if (!centuries[roman]) centuries[roman] = [];
+        centuries[roman].push(item);
+      });
+
+      box.innerHTML = Object.entries(centuries).map(([cLabel, items]) => `
+        <div class="century-block">
+          <div class="century-hdr"><span>${cLabel}</span><span>${items.length} pessoa(s)</span></div>
+          <div class="tl-grid">
+            ${items.map(({ id, p, gen }) => {
+              const col = getColor(p);
+              const flag = (COUNTRY_META[p.country] || {}).flag || "";
+              const pct = Math.min(100, Math.max(8, ((parseYear(p.birth) || 1900) - 1460) / 5.7));
+              return `<div class="tl-card ${id === state.selectedId ? "selected" : ""}" style="border-left-color:${col}" onclick="selectPerson('${id}'); renderTimeline();">
+                <div class="tl-top"><span>G${gen} · ${flag} ${esc(yearsLabel(p) || "Data aprox.")}</span><span>${p.fsId ? `<a class="fs-link" href="https://www.familysearch.org/pt/tree/person/details/${p.fsId}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(p.fsId)} ↗</a>` : ""}</span></div>
+                <div class="tl-name">${esc(p.name)}</div>
+                <div class="tl-place">${esc(p.place || "")}</div>
+                <div class="lifebar-bg"><div class="lifebar-fill" style="width:${pct}%; background:${col}"></div></div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("") || `<p style="color:var(--muted)">Nenhum ancestral encontrado para este filtro.</p>`;
+    }
+
+    // =========================================================================
+    // VIEW 4: FOTOS & BUSCA / DIRETÓRIO
+    // =========================================================================
+    function renderGallery() {
+      const box = document.getElementById("gallery-stage");
+      const gens = getGenerationMap("eu");
+      const list = Object.entries(PEOPLE)
+        .filter(([, p]) => matchesBranch(p))
+        .filter(([, p]) => !state.search || p.name.toLowerCase().includes(state.search) || (p.place || "").toLowerCase().includes(state.search) || (p.fsId || "").toLowerCase().includes(state.search) || yearsLabel(p).toLowerCase().includes(state.search))
+        .sort((a, b) => (gens[a[0]] ?? 99) - (gens[b[0]] ?? 99));
+
+      box.innerHTML = `
+        <div class="century-hdr"><span>Mídia Histórica Salva Localmente</span><span>7 imagens</span></div>
+        <div class="media-grid">
+          <div class="photo-card">
+            <img src="midia/arvore-familia-bacha-1938.jpg" alt="Árvore da Família Bacha — 1938 — Padre Constantino Bacha" />
+            <div class="cap">
+              <h3>Árvore da Família Bacha (1938) — Pe. Constantino Bacha 🟢</h3>
+              <p>Manuscrito em árabe preservado pela família (<code>midia/arvore-familia-bacha-arabe.pdf</code>). Traça a linhagem masculina direta em 8 gerações até <strong>Al-Hajj Elias Al-Bacha</strong> (Baalbek → Douma, início séc. XVIII, antigo clã <em>Beit Adib</em>), passando por <strong>Moussa → Jirjis → Yazbek → Georges → Assef</strong> (com <em>"Antônio"</em> anotado a lápis ao lado!).</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/familia-bacha-memorial.jpg" alt="Retrato histórico da Família Bacha" />
+            <div class="cap">
+              <h3>Retrato Histórico — Família Bacha 🟢 Confirmado pela Família</h3>
+              <p>Acervo Memorial da Imigração Libanesa em MG (<code>midia/familia-bacha-memorial.jpg</code>). Provavelmente o avô <strong>Boutros</strong> está entre as crianças e o patriarca idoso ao centro é o bisavô <strong>Assef Georges Bacha</strong> ou o trisavô <strong>Georges Yazbek Bacha</strong> em Douma.</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/obituario-leila-mardini-tannous-romanos-ayrouth-2019.png" alt="Obituário Paróquia Maronita Ehden-Zgharta — Leila Mardini (esposa de Tannous Romanos Ayrouth, 2019)" />
+            <div class="cap">
+              <h3>Obituário Paróquia Maronita de Ehden–Zgharta (Abr/2019) 🟢</h3>
+              <p>Nota fúnebre oficial de <strong>Leila Youssef Mardini</strong>, esposa de <strong>Tannous Romanos Ayrouth</strong> (09/04/2019, Igreja Mar Youssef, Zgharta). Cita expressamente <em>"a família do falecido Mehsen Romanos Ayrouth, no Líbano e no exterior"</em>!</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/obituario-nouhad-geitany-assaad-romanos-ayrouth-2019.png" alt="Obituário Paróquia Maronita Ehden-Zgharta — Nouhad Geitany (viúva de Assaad Romanos Ayrouth, 2019)" />
+            <div class="cap">
+              <h3>Obituário Paróquia Maronita de Ehden–Zgharta (Jan/2019) 🟢</h3>
+              <p>Nota fúnebre oficial de <strong>Nouhad Hanna Geitany</strong>, viúva de <strong>Assaad Romanos Ayrouth</strong> (09/01/2019, Zgharta). Confirma todos os irmãos de <strong>Mehsen Romanos Ayrouth</strong> (Tannous, Assaad, Youssef e Boutros).</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/obituario-raymond-youssef-ndayra-2022.png" alt="Obituário Paróquia Maronita Ehden-Zgharta — Raymond Youssef Ndayra (irmão de Alice Ndaira, 2022)" />
+            <div class="cap">
+              <h3>Obituário Paróquia Maronita de Ehden–Zgharta — Raymond Youssef Ndayra (Dez/2022) 🟢</h3>
+              <p>Nota fúnebre oficial do irmão único de Alice Ndaira (29/12/2022, Igreja Mar Youssef, Zgharta). Sob <em>Suas irmãs</em>, cita literalmente: <em>"Família da falecida Alice, esposa do falecido Mehsen Ayrouth"</em> — comprovando <strong>Youssef Ndaira × Jamile El-Toulani</strong>!</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/obituario-walloun-youssef-ndayra-2018.png" alt="Obituário Paróquia Maronita Ehden-Zgharta — Walloun Youssef Ndayra (irmã de Alice Ndaira, 2018)" />
+            <div class="cap">
+              <h3>Obituário Paróquia Maronita de Ehden–Zgharta — Walloun Youssef Ndayra (Jan/2018) 🟢</h3>
+              <p>Nota fúnebre oficial da irmã de Alice Ndaira (fal. na Venezuela, missa 11/01/2018 em Zgharta). Confirma todas as 5 irmãs: <strong>Alice, Walloun, Hasna, Chahideh e Wardeh</strong>.</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="midia/semana-religiosa-pouso-alegre-1938-jose-resende-prado.jpg" alt="Recorte Semana Religiosa Pouso Alegre 1938" />
+            <div class="cap">
+              <h3>Semana Religiosa — Diocese de Pouso Alegre (1938)</h3>
+              <p>Hemeroteca Digital BN (<code>midia/semana-religiosa-pouso-alegre-1938-jose-resende-prado.jpg</code>). Cita <strong>José Resende Prado</strong>, presidente da Congregação Mariana da Catedral de Pouso Alegre.</p>
+            </div>
+          </div>
+        </div>
+        <div class="century-hdr"><span>Diretório Pesquisável (${list.length} pessoas)</span><span>Clique para abrir na barra lateral</span></div>
+        <div class="tl-grid">
+          ${list.map(([id, p]) => {
+            const col = getColor(p);
+            const flag = (COUNTRY_META[p.country] || {}).flag || "";
+            return `<div class="tl-card ${id === state.selectedId ? "selected" : ""}" style="border-left-color:${col}" onclick="selectPerson('${id}')">
+              <div class="tl-top"><span>G${gens[id] ?? "?"} · ${flag} ${esc(yearsLabel(p))}</span><span>${p.fsId ? `<a class="fs-link" href="https://www.familysearch.org/pt/tree/person/details/${p.fsId}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(p.fsId)} ↗</a>` : ""}</span></div>
+              <div class="tl-name">${esc(p.name)}</div>
+              <div class="tl-place">${esc(p.place || "")}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SIDEBAR DETAILS
+    // =========================================================================
+    function selectPerson(id) {
+      const p = PEOPLE[id];
+      if (!p) return;
+      state.selectedId = id;
+      const gens = getGenerationMap("eu");
+      const g = gens[id] ?? "?";
+      const st = STATUS_META[p.status] || STATUS_META.fs_tree;
+      const cm = COUNTRY_META[p.country] || COUNTRY_META.BR;
+      const bm = BRANCH_META[p.branch] || BRANCH_META.root;
+      const ancCount = countAncestors(id);
+      const children = getChildrenOf(id);
+
+      const sb = document.getElementById("sidebar");
+      sb.innerHTML = `
+        <div class="sb-badge-row">
+          <span class="pill">Geração ${g}</span>
+          <span class="pill ${st.pill}">${st.label}</span>
+          <span class="pill">${cm.flag} ${cm.label}</span>
+        </div>
+        <div>
+          <div class="sb-name">${esc(p.name)}</div>
+          <div class="sb-sub">${esc(yearsLabel(p))}${yearsLabel(p) && p.place ? " · " : ""}${esc(p.place || "")}</div>
+          <div class="sb-sub" style="margin-top:3px; color:${bm.color}; font-weight:600;">${bm.label}</div>
+        </div>
+        <div class="sb-actions">
+          <button class="btn primary" onclick="focusInView('${id}', 'fan')">🪭 Centralizar no Leque</button>
+          <button class="btn" onclick="focusInView('${id}', 'pedigree')">🌳 Abrir no Diagrama</button>
+        </div>
+        ${p.fsId
+          ? `<div class="sb-actions">
+              <a class="btn" style="text-decoration:none; border-color:var(--accent); color:var(--accent);" href="https://www.familysearch.org/pt/tree/person/details/${p.fsId}" target="_blank" rel="noopener noreferrer">🔗 Perfil FamilySearch (${p.fsId}) ↗</a>
+              <a class="btn" style="text-decoration:none;" href="https://www.familysearch.org/pt/tree/pedigree/fanchart/${p.fsId}" target="_blank" rel="noopener noreferrer">🪭 Leque FS ↗</a>
+            </div>`
+          : `<a class="fs-link" href="https://www.familysearch.org/pt/search/tree/results?q.givenName=${encodeURIComponent(p.name)}" target="_blank" rel="noopener noreferrer">🔍 Buscar "${esc(p.short)}" no FamilySearch ↗</a>`}
+        <div class="sb-box">
+          <h4>Biografia & Registros (${ancCount} ancestrais mapeados acima)</h4>
+          <ul>${(p.bio || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+        ${(() => {
+          const srcs = SOURCES_DATA[id] || [];
+          const fsSrcUrl = p.fsId ? `https://www.familysearch.org/pt/tree/person/sources/${p.fsId}` : "";
+          const listHtml = srcs.length
+            ? srcs.map(([t, u, dt, isFs]) => {
+                const tag = isFs ? "FS" : "Arquivo";
+                const dtTxt = dt ? ` <span style="color:var(--muted); font-size:10.5px;">(${esc(dt)})</span>` : "";
+                const titleEl = u
+                  ? `<a class="fs-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`
+                  : `<span>${esc(t)}</span>`;
+                return `<li style="margin-bottom:4px;"><span class="pill" style="font-size:9.5px; padding:1px 5px; margin-right:4px;">${tag}</span>${titleEl}${dtTxt}</li>`;
+              }).join("")
+            : `<li style="color:var(--muted);">Nenhuma fonte anexada ainda neste perfil${p.fsId ? " no FamilySearch" : ""}.</li>`;
+          return `<div class="sb-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px;">
+              <h4 style="margin:0;">Fontes Documentais (${srcs.length})</h4>
+              ${fsSrcUrl ? `<a class="fs-link" style="font-size:11px;" href="${fsSrcUrl}" target="_blank" rel="noopener noreferrer">Ver no FS ↗</a>` : ""}
+            </div>
+            <ul style="max-height:240px; overflow-y:auto; padding-right:4px; list-style:none; padding-left:0;">${listHtml}</ul>
+          </div>`;
+        })()}
+        ${(p.father || p.mother) ? `
+        <div class="sb-box">
+          <h4>Pais</h4>
+          ${p.father && PEOPLE[p.father] ? `<button class="rel-btn" onclick="selectPerson('${p.father}')"><span>Pai</span>${esc(PEOPLE[p.father].name)}</button>` : ""}
+          ${p.mother && PEOPLE[p.mother] ? `<button class="rel-btn" onclick="selectPerson('${p.mother}')"><span>Mãe</span>${esc(PEOPLE[p.mother].name)}</button>` : ""}
+        </div>` : ""}
+        ${children.length ? `
+        <div class="sb-box">
+          <h4>Filhos na Árvore</h4>
+          ${children.map(cid => `<button class="rel-btn" onclick="selectPerson('${cid}')"><span>Filho(a)</span>${esc(PEOPLE[cid].name)}</button>`).join("")}
+        </div>` : ""}
+        ${p.siblings && p.siblings.length ? `
+        <div class="sb-box">
+          <h4>Irmãos</h4>
+          <ul>${p.siblings.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+        </div>` : ""}
+      `;
+    }
+
+    function focusInView(id, targetView) {
+      state.view = targetView;
+      document.querySelectorAll("#view-seg button").forEach(b => b.classList.toggle("active", b.dataset.view === targetView));
+      document.getElementById("svg-stage").classList.remove("hidden");
+      document.getElementById("timeline-stage").classList.add("hidden");
+      document.getElementById("gallery-stage").classList.add("hidden");
+      setRoot(id, true);
+    }
+
+    function onNodeClick(id) {
+      selectPerson(id);
+      if (state.view === "pedigree") renderPedigree(false);
+      else if (state.view === "fan") renderFanChart(false);
+    }
+
+    // =========================================================================
+    // PAN & ZOOM (SVG)
+    // =========================================================================
+    const canvasWrap = document.getElementById("svg-stage");
+    let dragging = false, dragX = 0, dragY = 0;
+
+    function applyTransform() {
+      const vp = document.getElementById("viewport");
+      if (vp) vp.setAttribute("transform", `translate(${state.tx.toFixed(1)},${state.ty.toFixed(1)}) scale(${state.scale.toFixed(3)})`);
+    }
+
+    function fitView() {
+      const rect = canvasWrap.getBoundingClientRect();
+      const bw = Math.max(100, svgContentBounds.maxX - svgContentBounds.minX);
+      const bh = Math.max(100, svgContentBounds.maxY - svgContentBounds.minY);
+      const pad = 28;
+      const sx = (rect.width - pad * 2) / bw;
+      const sy = (rect.height - pad * 2) / bh;
+      state.scale = Math.min(Math.max(Math.min(sx, sy), 0.18), 1.35);
+      state.tx = rect.width / 2 - ((svgContentBounds.minX + svgContentBounds.maxX) / 2) * state.scale;
+      state.ty = rect.height / 2 - ((svgContentBounds.minY + svgContentBounds.maxY) / 2) * state.scale;
+      applyTransform();
+    }
+
+    function zoomBy(factor) {
+      const rect = canvasWrap.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+      const nextScale = Math.min(Math.max(state.scale * factor, 0.12), 3.5);
+      const ratio = nextScale / state.scale;
+      state.tx = cx - (cx - state.tx) * ratio;
+      state.ty = cy - (cy - state.ty) * ratio;
+      state.scale = nextScale;
+      applyTransform();
+    }
+
+    canvasWrap.addEventListener("mousedown", e => {
+      if (e.target.closest(".floating-tools")) return;
+      dragging = true;
+      dragX = e.clientX - state.tx;
+      dragY = e.clientY - state.ty;
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      state.tx = e.clientX - dragX;
+      state.ty = e.clientY - dragY;
+      applyTransform();
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    canvasWrap.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = canvasWrap.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      const nextScale = Math.min(Math.max(state.scale * factor, 0.12), 3.5);
+      const ratio = nextScale / state.scale;
+      state.tx = mx - (mx - state.tx) * ratio;
+      state.ty = my - (my - state.ty) * ratio;
+      state.scale = nextScale;
+      applyTransform();
+    }, { passive: false });
+
+    function showTip(e, id, gen) {
+      const p = PEOPLE[id];
+      if (!p) return;
+      const tip = document.getElementById("tooltip");
+      const flag = (COUNTRY_META[p.country] || {}).flag || "";
+      tip.innerHTML = `<div class="tt-name">${esc(p.name)}</div><div class="tt-meta">Geração ${gen} · ${flag} ${esc(yearsLabel(p) || p.place || "")}</div><div class="tt-meta">${esc(p.place || "")}</div>`;
+      const rect = canvasWrap.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 260, Math.max(10, e.clientX - rect.left + 14)) + "px";
+      tip.style.top = Math.min(rect.height - 80, Math.max(10, e.clientY - rect.top + 14)) + "px";
+      tip.style.display = "block";
+    }
+    function hideTip() { document.getElementById("tooltip").style.display = "none"; }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderCurrentView() {
+      renderBars();
+      if (state.view === "pedigree") renderPedigree();
+      else if (state.view === "fan") renderFanChart();
+      else if (state.view === "timeline") renderTimeline();
+      else if (state.view === "gallery") renderGallery();
+    }
+
+    window.addEventListener("resize", () => {
+      if (state.view === "pedigree" || state.view === "fan") fitView();
+    });
+
+    // Init
+    selectPerson("barjout");
+    renderCurrentView();
+  </script>
+</body>
+</html>
